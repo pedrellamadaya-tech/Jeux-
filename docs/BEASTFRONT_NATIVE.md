@@ -12,9 +12,11 @@
 - Bazooka et grenades produisent des particules à l'explosion.
 - Animations procédurales des combattants : segments ondulants, pulsation visuelle de l'ennemi et effets de halo.
 - Barres de vie contrastées avec fond, contour et couleur qui évolue selon les points de vie.
+- Bazooka : 100 dégâts maximum, portée de 900 px et cadence de 0,72 seconde.
 - Mitraillette : 8 dégâts par balle, portée 720 px.
 - Fusil de précision : 55 dégâts, portée 1100 px, délai de 0,85 s.
 - Grenade : lancer balistique, rebond simple, explosion après 2 secondes, 72 dégâts maximum dans un rayon de 76 px et excavation.
+- Ennemi : déplacement horizontal, gravité persistante, collisions avec le terrain et tirs à intervalle régulier.
 - Ennemi attaquant et grappin conservés.
 
 ## Commandes
