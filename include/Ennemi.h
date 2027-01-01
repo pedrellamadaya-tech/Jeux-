@@ -14,6 +14,7 @@ private:
         Vector2 vitesse;
         float degats;
     };
+    Vector2 vitesseMouvement_;
     float vitesse_;
     float gravite_;
     float delaiTir_;
