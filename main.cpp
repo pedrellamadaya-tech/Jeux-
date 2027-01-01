@@ -7,6 +7,7 @@
 #include "FusilPrecision.h"
 #include "Grenade.h"
 #include "Mitraillette.h"
+#include "SystemeParticules.h"
 #include "Ver.h"
 #include <algorithm>
 #include <cmath>
@@ -66,6 +67,7 @@ struct Monde {
     float vieJoueurPrecedente = 100.0f;
     float vieEnnemiPrecedente = 70.0f;
     float dureeSecousse = 0.0f;
+    SystemeParticules particulesImpact;
 
     Monde()
         : carte(std::make_unique<CarteDestructible>(LARGEUR_CARTE, HAUTEUR_CARTE)),
@@ -135,10 +137,17 @@ void MettreAJourPartie(Monde& monde, float dt, Camera2D& camera) {
     monde.sniper->MettreAJour(dt, *monde.carte, {monde.ennemi.get()});
     monde.grenade->MettreAJour(dt, *monde.carte, combattants);
 
+    monde.particulesImpact.MettreAJour(dt);
     const float vieJoueur = monde.joueur->GetPointsDeVie();
     const float vieEnnemi = monde.ennemi->GetPointsDeVie();
-    if (vieJoueur < monde.vieJoueurPrecedente || vieEnnemi < monde.vieEnnemiPrecedente)
+    if (vieJoueur < monde.vieJoueurPrecedente) {
         monde.dureeSecousse = 0.22f;
+        monde.particulesImpact.CreerExplosion(monde.joueur->GetPosition(), 16, Color{105, 205, 255, 255});
+    }
+    if (vieEnnemi < monde.vieEnnemiPrecedente) {
+        monde.dureeSecousse = 0.22f;
+        monde.particulesImpact.CreerExplosion(monde.ennemi->GetPosition(), 16, Color{255, 95, 75, 255});
+    }
     monde.vieJoueurPrecedente = vieJoueur;
     monde.vieEnnemiPrecedente = vieEnnemi;
     monde.dureeSecousse = std::max(0.0f, monde.dureeSecousse - dt);
@@ -151,6 +160,7 @@ void DessinerPartie(const Monde& monde, Camera2D camera) {
     BeginMode2D(camera);
     monde.carte->Dessiner();
     monde.grappin->Dessiner(monde.joueur->GetPosition());
+    monde.particulesImpact.Dessiner();
     monde.bazooka->Dessiner();
     monde.mitraillette->Dessiner();
     monde.sniper->Dessiner();
