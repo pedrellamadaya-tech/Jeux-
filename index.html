@@ -1,38 +1,37 @@
 <!doctype html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#101827">
-  <title>Creature Strategy — Prototype</title>
-  <link rel="stylesheet" href="./style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#24180f">
+<title>Beastfront — Bataille prototype</title>
+<link rel="stylesheet" href="./style.css">
 </head>
 <body>
-  <main class="app">
-    <header class="topbar">
-      <div><span class="eyebrow">PROTO 01 · COMBAT</span><h1>Creature <em>Strategy</em></h1></div>
-      <div class="status"><span class="dot"></span> Bataille locale</div>
-    </header>
-    <section class="arena-wrap" aria-label="Arène de combat">
-      <div class="hud">
-        <div class="fort-label enemy"><span>FORTERESSE ADVERSE</span><strong id="enemyHp">100</strong></div>
-        <div class="match-state" id="matchState">DÉFENDS TON ROYAUME</div>
-        <div class="fort-label player"><span>TA FORTERESSE</span><strong id="playerHp">100</strong></div>
+<main class="game-shell">
+  <header class="brand"><div><span class="kicker">PROTOTYPE DE COMBAT · 0.2</span><h1>BEAST<span>FRONT</span></h1></div><div class="live"><i></i> BATAILLE LOCALE</div></header>
+  <section class="battle-frame" aria-label="Champ de bataille">
+    <canvas id="battle" aria-label="Champ de bataille désertique avec deux forteresses et des créatures"></canvas>
+    <div class="top-hud">
+      <div class="base-status ally"><span class="crest">✦</span><div><small>FORTERESSE ALLIÉE</small><b id="allyHp">15000 / 15000</b><span class="hp"><i id="allyBar"></i></span></div></div>
+      <div class="radar"><div class="radar-line"></div><i class="dot a"></i><i class="dot b"></i><i class="dot c"></i><i class="dot d"></i><i class="dot e"></i><i class="dot f"></i></div>
+      <div class="base-status foe"><div><small>FORTERESSE ADVERSE</small><b id="foeHp">13000 / 13000</b><span class="hp"><i id="foeBar"></i></span></div><span class="crest">✦</span></div>
+    </div>
+    <button id="pause" class="pause" aria-label="Mettre en pause">Ⅱ</button>
+    <div class="battle-message" id="message">CHOISIS UNE CRÉATURE</div>
+    <div class="bottom-hud">
+      <div class="stage"><small>STAGE</small><b>01</b><span>FORMATION</span></div>
+      <div class="deck" id="deck">
+        <button class="card selected" data-unit="lion"><span class="card-cost">3</span><span class="creature lion">♌</span><b>LION</b><small>GARDE</small></button>
+        <button class="card" data-unit="tiger"><span class="card-cost">4</span><span class="creature tiger">✦</span><b>TIGRE</b><small>RAPIDE</small></button>
+        <button class="card" data-unit="serpent"><span class="card-cost">2</span><span class="creature snake">≈</span><b>VIPÈRE</b><small>VENIN</small></button>
+        <button class="card" data-unit="dragon"><span class="card-cost">5</span><span class="creature dragon">✧</span><b>WYVERNE</b><small>FEU</small></button>
       </div>
-      <canvas id="arena" aria-label="Champ de bataille"></canvas>
-      <div class="arena-foot"><span>ENNEMI</span><span>3 VOIES DE COMBAT</span><span>ALLIÉ</span></div>
-    </section>
-    <section class="controls">
-      <div class="resource-row"><div><span class="resource-name">ÉNERGIE</span><strong id="energy">5</strong><span class="muted"> / 10</span></div><div class="energy-track"><span id="energyBar"></span></div></div>
-      <div class="unit-grid">
-        <button class="unit-card selected" data-unit="lion"><span class="unit-art lion">♌</span><span class="unit-info"><b>Lion solaire</b><small>Tank · Coût 3</small></span><span class="cost">3</span></button>
-        <button class="unit-card" data-unit="tiger"><span class="unit-art tiger">🐅</span><span class="unit-info"><b>Tigre foudre</b><small>Rapide · Coût 4</small></span><span class="cost">4</span></button>
-        <button class="unit-card" data-unit="serpent"><span class="unit-art serpent">🐍</span><span class="unit-info"><b>Vipère d'ambre</b><small>Distance · Coût 2</small></span><span class="cost">2</span></button>
-      </div>
-      <div class="action-row"><span id="hint">Choisis une créature, puis touche une voie.</span><button id="restart" class="restart">Recommencer ↻</button></div>
-    </section>
-    <footer>Prototype expérimental · Créatures et univers originaux · Version 0.1</footer>
-  </main>
-  <script type="module" src="./src/game.js"></script>
-</body>
-</html>
+      <div class="mana"><span>✧</span><b id="energy">8</b><small>ÉNERGIE</small><i><em id="energyBar"></em></i></div>
+    </div>
+  </section>
+  <div class="instructions"><span id="hint">Sélectionne une carte, puis touche une zone du terrain pour invoquer.</span><button id="restart">RECOMMENCER ↻</button></div>
+  <footer>Univers et créatures originaux · Prototype visuel 0.2 · Combat local non connecté</footer>
+</main>
+<script type="module" src="./src/game.js"></script>
+</body></html>
