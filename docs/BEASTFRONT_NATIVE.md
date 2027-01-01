@@ -4,7 +4,7 @@
 - Terrain procédural destructible rendu par texture GPU.
 - Classe abstraite `Combattant` : position, rayon, points de vie, dégâts et impulsion d'explosion.
 - Joueur `Ver` dérivé de `Combattant` : déplacement, gravité, saut, collisions et visée 360 degrés.
-- `Ennemi` dérivé de `Combattant` : poursuite horizontale simple du joueur et gravité.
+- `Ennemi` dérivé de `Combattant` : poursuite du joueur et tirs automatiques à distance, avec projectiles soumis à la gravité et arrêtés par le terrain.
 - Bazooka : projectile, impact, excavation et dégâts de zone proportionnels à la proximité du centre d'explosion.
 - Grappin : accrochage au terrain, corde visuelle et traction vers le point d'ancrage.
 
@@ -24,7 +24,7 @@ g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -I"C:\raylib\include" -L"C:\raylib\l
 ```
 
 ## Limites connues
-L'ennemi dispose d'une IA rudimentaire de poursuite, sans attaque ni navigation avancée. Les dégâts de zone sont appliqués aux combattants dans le rayon de l'explosion ; le joueur peut donc subir ses propres explosions. La physique du grappin reste une traction élastique simple. La compilation et l'exécution doivent encore être validées dans un environnement disposant de Raylib.
+L'ennemi possède une attaque à distance rudimentaire : tir automatique avec délai, dégâts de 12 PV et projectiles bloqués par le terrain. Il ne dispose pas encore d'une navigation avancée ni de stratégie de couverture. Les dégâts de zone sont appliqués aux combattants dans le rayon de l'explosion ; le joueur peut donc subir ses propres explosions. La physique du grappin reste une traction élastique simple. La compilation et l'exécution doivent encore être validées dans un environnement disposant de Raylib.
 
 ## Étapes suivantes
 1. Compiler et tester le prototype sur Windows avec Raylib.
