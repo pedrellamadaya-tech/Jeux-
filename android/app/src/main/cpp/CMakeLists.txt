@@ -61,7 +61,6 @@ file(GLOB BEASTFRONT_SOURCES CONFIGURE_DEPENDS
 add_library(beastfront SHARED
     "${BEASTFRONT_ROOT}/main.cpp"
     ${BEASTFRONT_SOURCES}
-    "${CMAKE_ANDROID_NDK}/sources/android/native_app_glue/android_native_app_glue.c"
 )
 
 target_include_directories(beastfront PRIVATE
