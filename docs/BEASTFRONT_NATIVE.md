@@ -104,3 +104,11 @@ BEASTFRONT doit devenir un jeu d'action 2D vivant, lisible et soigné, pas une s
 - Correction de l'inclusion de `<cmath>` dans `src/Projectile.cpp` : la directive était mal formée et empêchait la compilation Linux.
 - Ajout d'un système de particules d'impact dans le monde : gerbe bleu clair lorsque le joueur est touché, rouge-orangé lorsque l'ennemi est touché.
 - Les particules sont mises à jour avec le delta temps et dessinées dans l'espace du monde, derrière les combattants ; elles accompagnent les dégâts de toutes les armes, sans modifier les dégâts ni les collisions.
+
+
+## NATIVE-017 — Décor souterrain vivant
+
+- Ajout d'un fond de caverne dessiné dans l'espace du monde, derrière le terrain destructible.
+- Dégradé profond, reliefs rocheux lointains, lueurs et cristaux animés par le temps.
+- Les positions décoratives sont déterministes ; seuls les niveaux lumineux pulsent, sans aléatoire coûteux à chaque image.
+- Le décor ne modifie ni les collisions, ni la texture destructible, ni les règles de combat.
