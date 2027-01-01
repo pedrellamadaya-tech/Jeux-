@@ -9,6 +9,7 @@
 #include "Mitraillette.h"
 #include "Ver.h"
 #include <algorithm>
+#include <cmath>
 #include <exception>
 #include <memory>
 #include <vector>
@@ -35,15 +36,20 @@ bool Bouton(const char* texte, Rectangle zone, Vector2 souris, bool clique) {
 }
 
 void DessinerFondMenu() {
+    const float temps = static_cast<float>(GetTime());
     ClearBackground(Color{12, 20, 34, 255});
     for (int i = 0; i < 18; ++i) {
-        const int x = (i * 173 + 40) % LARGEUR;
-        const int y = (i * 97 + 30) % HAUTEUR;
-        DrawCircle(x, y, 2.0f + static_cast<float>(i % 3), Color{66, 112, 143, 130});
+        const int x = (i * 173 + 40 + static_cast<int>(std::sin(temps * 0.35f + i) * 22.0f) + LARGEUR) % LARGEUR;
+        const int y = (i * 97 + 30 + static_cast<int>(std::cos(temps * 0.25f + i * 0.7f) * 14.0f) + HAUTEUR) % HAUTEUR;
+        const float pulsation = 0.65f + 0.35f * std::sin(temps * 2.0f + i);
+        DrawCircle(x, y, (2.0f + static_cast<float>(i % 3)) * pulsation,
+                   Color{66, 150, 190, 130});
     }
     DrawRectangleGradientV(0, 440, LARGEUR, 280,
                            Color{23, 45, 59, 0}, Color{23, 45, 59, 255});
-    DrawText("BEASTFRONT", (LARGEUR - MeasureText("BEASTFRONT", 76)) / 2, 145, 76, RAYWHITE);
+    const float titrePulse = 1.0f + 0.025f * std::sin(temps * 2.0f);
+    const int tailleTitre = static_cast<int>(76.0f * titrePulse);
+    DrawText("BEASTFRONT", (LARGEUR - MeasureText("BEASTFRONT", tailleTitre)) / 2, 145, tailleTitre, RAYWHITE);
     DrawText("COMBAT. SURVIS. DOMINE.", (LARGEUR - MeasureText("COMBAT. SURVIS. DOMINE.", 27)) / 2, 235, 27, Color{112, 201, 224, 255});
 }
 
@@ -57,6 +63,9 @@ struct Monde {
     std::unique_ptr<Grenade> grenade;
     std::unique_ptr<Grappin> grappin;
     int armeSelectionnee = 0;
+    float vieJoueurPrecedente = 100.0f;
+    float vieEnnemiPrecedente = 70.0f;
+    float dureeSecousse = 0.0f;
 
     Monde()
         : carte(std::make_unique<CarteDestructible>(LARGEUR_CARTE, HAUTEUR_CARTE)),
@@ -79,8 +88,17 @@ void DessinerHUD(const Monde& monde) {
                        monde.armeSelectionnee == 1 ? "MITRAILLETTE" :
                        monde.armeSelectionnee == 2 ? "FUSIL DE PRECISION" : "GRENADE";
     DrawText(TextFormat("ARME ACTIVE : %s", arme), 26, 132, 18, YELLOW);
-    DrawText(TextFormat("JOUEUR : %.0f PV", monde.joueur->GetPointsDeVie()), 26, 160, 17, LIME);
-    DrawText(TextFormat("ENNEMI : %.0f PV", monde.ennemi->GetPointsDeVie()), 245, 160, 17, ORANGE);
+    const float vieJoueur = std::clamp(monde.joueur->GetPointsDeVie() / 100.0f, 0.0f, 1.0f);
+    const float vieEnnemi = std::clamp(monde.ennemi->GetPointsDeVie() / 70.0f, 0.0f, 1.0f);
+    DrawText("JOUEUR", 26, 160, 14, LIME);
+    DrawRectangle(92, 162, 170, 12, Color{35, 42, 48, 255});
+    DrawRectangle(93, 163, static_cast<int>(168.0f * vieJoueur), 10,
+                  vieJoueur > 0.5f ? Color{76, 210, 125, 255} : ORANGE);
+    DrawText(TextFormat("%.0f PV", monde.joueur->GetPointsDeVie()), 270, 158, 16, RAYWHITE);
+    DrawText("ENNEMI", 350, 160, 14, ORANGE);
+    DrawRectangle(410, 162, 120, 12, Color{35, 42, 48, 255});
+    DrawRectangle(411, 163, static_cast<int>(118.0f * vieEnnemi), 10, Color{225, 75, 82, 255});
+    DrawText(TextFormat("%.0f PV", monde.ennemi->GetPointsDeVie()), 535, 158, 16, RAYWHITE);
     DrawText("ECHAP : pause", LARGEUR - 170, 20, 17, RAYWHITE);
 }
 
@@ -116,6 +134,17 @@ void MettreAJourPartie(Monde& monde, float dt, Camera2D& camera) {
     monde.mitraillette->MettreAJour(dt, *monde.carte, {monde.ennemi.get()});
     monde.sniper->MettreAJour(dt, *monde.carte, {monde.ennemi.get()});
     monde.grenade->MettreAJour(dt, *monde.carte, combattants);
+
+    const float vieJoueur = monde.joueur->GetPointsDeVie();
+    const float vieEnnemi = monde.ennemi->GetPointsDeVie();
+    if (vieJoueur < monde.vieJoueurPrecedente || vieEnnemi < monde.vieEnnemiPrecedente)
+        monde.dureeSecousse = 0.22f;
+    monde.vieJoueurPrecedente = vieJoueur;
+    monde.vieEnnemiPrecedente = vieEnnemi;
+    monde.dureeSecousse = std::max(0.0f, monde.dureeSecousse - dt);
+    const float intensite = monde.dureeSecousse > 0.0f ? monde.dureeSecousse * 24.0f : 0.0f;
+    camera.offset = {LARGEUR * 0.5f + std::sin(static_cast<float>(GetTime()) * 73.0f) * intensite,
+                     HAUTEUR * 0.5f + std::cos(static_cast<float>(GetTime()) * 61.0f) * intensite};
 }
 
 void DessinerPartie(const Monde& monde, Camera2D camera) {
@@ -130,6 +159,17 @@ void DessinerPartie(const Monde& monde, Camera2D camera) {
     monde.joueur->Dessiner();
     EndMode2D();
     DessinerHUD(monde);
+    const Vector2 curseur = GetMousePosition();
+    const float pulse = 8.0f + 2.0f * std::sin(static_cast<float>(GetTime()) * 8.0f);
+    DrawCircleLines(static_cast<int>(curseur.x), static_cast<int>(curseur.y), pulse, Color{255, 225, 110, 220});
+    DrawLine(static_cast<int>(curseur.x - 13), static_cast<int>(curseur.y),
+             static_cast<int>(curseur.x - 5), static_cast<int>(curseur.y), RAYWHITE);
+    DrawLine(static_cast<int>(curseur.x + 5), static_cast<int>(curseur.y),
+             static_cast<int>(curseur.x + 13), static_cast<int>(curseur.y), RAYWHITE);
+    DrawLine(static_cast<int>(curseur.x), static_cast<int>(curseur.y - 13),
+             static_cast<int>(curseur.x), static_cast<int>(curseur.y - 5), RAYWHITE);
+    DrawLine(static_cast<int>(curseur.x), static_cast<int>(curseur.y + 5),
+             static_cast<int>(curseur.x), static_cast<int>(curseur.y + 13), RAYWHITE);
 }
 
 void DessinerOverlay(const char* titre, const char* sousTitre,
