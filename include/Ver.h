@@ -7,11 +7,13 @@ public:
     explicit Ver(Vector2 positionInitiale);
     void MettreAJour(float deltaTime, const CarteDestructible& carte);
     void Dessiner() const;
+    void AjouterVitesse(Vector2 impulsion) noexcept;
     Vector2 GetPosition() const noexcept;
     Vector2 GetDirectionVisee() const noexcept;
 private:
     Vector2 position_;
     Vector2 vitesse_;
+    Vector2 impulsionExterne_;
     Vector2 directionVisee_;
     float rayon_;
     float vitesseDeplacement_;
