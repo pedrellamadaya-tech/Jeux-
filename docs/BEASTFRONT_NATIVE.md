@@ -51,3 +51,11 @@ g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -I"C:\raylib\include" -L"C:\raylib\l
 2. Ajouter des ressources audio libres et des effets sonores.
 3. Améliorer les comportements ennemis et les effets de combat.
 4. Ajouter plusieurs cartes, adversaires et modes de jeu.
+
+
+## Intégration continue GitHub Actions
+- Le workflow `.github/workflows/native-cpp.yml` configure et compile la cible C++17 sous Ubuntu 24.04.
+- CMake cherche d'abord une installation Raylib compatible ; si elle est absente, il récupère Raylib 5.5 via FetchContent.
+- Les dépendances système Linux nécessaires à la compilation Raylib sont installées dans le workflow.
+- Le workflow se déclenche sur les push et pull requests de la branche `native-cpp-raylib`, ainsi que manuellement depuis GitHub Actions.
+- Un build réussi prouve la compilation Linux ; il ne remplace pas les tests graphiques et de gameplay sous Windows.
