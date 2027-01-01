@@ -1,6 +1,7 @@
 #pragma once
 #include "Arme.h"
 #include "Projectile.h"
+#include "SystemeParticules.h"
 #include <vector>
 class Combattant;
 
@@ -13,6 +14,7 @@ public:
     void Dessiner() const override;
 private:
     std::vector<Projectile> projectiles_;
+    SystemeParticules particules_;
     float vitesseProjectile_;
     int rayonExplosion_;
     void Exploser(Vector2 position, CarteDestructible& carte,
