@@ -58,3 +58,18 @@ Le code a été enregistré sur GitHub. Cela ne prouve pas à lui seul que le je
 
 - Écran de victoire/défaite ajouté avec éliminations, pourcentage de vie restante, récompense de pièces et commandes de continuation/stage suivant.
 - La récompense de victoire est ajoutée une seule fois par combat. La progression du numéro de stage est visuelle et ne constitue pas encore une campagne complète.
+
+## Hub et progression — mise à jour 0.5
+- Ajout d'un écran d'accueil / quartier général avec raccourcis vers campagne, troupes, marché et collection.
+- Ajout d'une carte de campagne de démonstration avec quatre territoires et un premier stage sélectionnable.
+- Ajout d'une collection de créatures présentant les quatre unités du prototype.
+- Ajout d'un écran Missions & récompenses avec trois objectifs illustratifs.
+- Ajout d'un profil local de commandant et d'un panneau de paramètres visuels.
+- Navigation entre les nouveaux écrans et raccourcis du quartier général reliés.
+- Le bouton de campagne lance une nouvelle bataille du stage 1 et fait défiler vers le champ de bataille.
+
+## Limites
+- Les missions ne suivent pas encore automatiquement les actions.
+- Les territoires après le premier stage sont des aperçus verrouillés, pas des niveaux jouables.
+- Le profil, les paramètres, la collection et les ressources ne sont pas persistés entre sessions.
+- Aucun compte, classement ou service multijoueur n'est connecté.
