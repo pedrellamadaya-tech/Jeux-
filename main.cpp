@@ -21,6 +21,33 @@ constexpr int HAUTEUR = 720;
 constexpr int LARGEUR_CARTE = 2560;
 constexpr int HAUTEUR_CARTE = 1440;
 
+float CalculerEchelleEcran() {
+    const float largeur = static_cast<float>(std::max(1, GetScreenWidth()));
+    const float hauteur = static_cast<float>(std::max(1, GetScreenHeight()));
+    return std::min(largeur / LARGEUR, hauteur / HAUTEUR);
+}
+
+Vector2 ConvertirVersInterface(Vector2 pointEcran) {
+    const float echelle = CalculerEchelleEcran();
+    const float decalageX = (static_cast<float>(GetScreenWidth()) - LARGEUR * echelle) * 0.5f;
+    const float decalageY = (static_cast<float>(GetScreenHeight()) - HAUTEUR * echelle) * 0.5f;
+    return {(pointEcran.x - decalageX) / echelle,
+            (pointEcran.y - decalageY) / echelle};
+}
+
+Camera2D CreerCameraInterface() {
+    const float echelle = CalculerEchelleEcran();
+    Camera2D camera{};
+    camera.target = {0.0f, 0.0f};
+    camera.offset = {
+        (static_cast<float>(GetScreenWidth()) - LARGEUR * echelle) * 0.5f,
+        (static_cast<float>(GetScreenHeight()) - HAUTEUR * echelle) * 0.5f
+    };
+    camera.rotation = 0.0f;
+    camera.zoom = echelle;
+    return camera;
+}
+
 struct CommandesTactiles {
     float direction = 0.0f;
     bool sauter = false;
@@ -33,7 +60,7 @@ struct CommandesTactiles {
 bool ToucheDansRectangle(Rectangle zone) {
     const int nombre = GetTouchPointCount();
     for (int i = 0; i < nombre; ++i) {
-        if (CheckCollisionPointRec(GetTouchPosition(i), zone)) return true;
+        if (CheckCollisionPointRec(ConvertirVersInterface(GetTouchPosition(i)), zone)) return true;
     }
     return false;
 }
@@ -63,7 +90,7 @@ CommandesTactiles LireCommandesTactiles() {
     const Rectangle zoneArmes{790.0f, 18.0f, 470.0f, 58.0f};
 
     for (int i = 0; i < GetTouchPointCount(); ++i) {
-        const Vector2 point = GetTouchPosition(i);
+        const Vector2 point = ConvertirVersInterface(GetTouchPosition(i));
         if (CheckCollisionPointRec(point, zoneJoystick)) {
             const float dx = point.x - centreJoystick.x;
             commandes.direction = std::clamp(dx / rayonJoystick, -1.0f, 1.0f);
@@ -76,7 +103,7 @@ CommandesTactiles LireCommandesTactiles() {
         } else if (point.x > 610.0f && point.y > 85.0f &&
                    !CheckCollisionPointRec(point, zoneArmes)) {
             commandes.viseeActive = true;
-            commandes.viseeEcran = point;
+            commandes.viseeEcran = GetTouchPosition(i);
         }
     }
     return commandes;
@@ -232,8 +259,12 @@ void MettreAJourPartie(Monde& monde, float dt, Camera2D& camera,
     monde.vieEnnemiPrecedente = vieEnnemi;
     monde.dureeSecousse = std::max(0.0f, monde.dureeSecousse - dt);
     const float intensite = monde.dureeSecousse > 0.0f ? monde.dureeSecousse * 24.0f : 0.0f;
-    camera.offset = {LARGEUR * 0.5f + std::sin(static_cast<float>(GetTime()) * 73.0f) * intensite,
-                     HAUTEUR * 0.5f + std::cos(static_cast<float>(GetTime()) * 61.0f) * intensite};
+    const float echelle = CalculerEchelleEcran();
+    camera.zoom = echelle;
+    camera.offset = {GetScreenWidth() * 0.5f +
+                         std::sin(static_cast<float>(GetTime()) * 73.0f) * intensite * echelle,
+                     GetScreenHeight() * 0.5f +
+                         std::cos(static_cast<float>(GetTime()) * 61.0f) * intensite * echelle};
 }
 
 void DessinerFondSouterrain() {
@@ -282,11 +313,12 @@ void DessinerPartie(const Monde& monde, Camera2D camera,
     monde.ennemi->Dessiner();
     monde.joueur->Dessiner();
     EndMode2D();
+    BeginMode2D(CreerCameraInterface());
     DessinerHUD(monde);
     DessinerSelecteurArmes(monde);
     DessinerCommandesTactiles(tactile);
     if (!tactile.viseeActive) {
-        const Vector2 curseur = GetMousePosition();
+        const Vector2 curseur = ConvertirVersInterface(GetMousePosition());
         const float pulse = 8.0f + 2.0f * std::sin(static_cast<float>(GetTime()) * 8.0f);
         DrawCircleLines(static_cast<int>(curseur.x), static_cast<int>(curseur.y), pulse, Color{255, 225, 110, 220});
         DrawLine(static_cast<int>(curseur.x - 13), static_cast<int>(curseur.y),
@@ -294,10 +326,12 @@ void DessinerPartie(const Monde& monde, Camera2D camera,
         DrawLine(static_cast<int>(curseur.x + 5), static_cast<int>(curseur.y),
                  static_cast<int>(curseur.x + 13), static_cast<int>(curseur.y), RAYWHITE);
     } else {
-        DrawCircleLines(static_cast<int>(tactile.viseeEcran.x),
-                        static_cast<int>(tactile.viseeEcran.y), 12.0f,
+        const Vector2 viseeInterface = ConvertirVersInterface(tactile.viseeEcran);
+        DrawCircleLines(static_cast<int>(viseeInterface.x),
+                        static_cast<int>(viseeInterface.y), 12.0f,
                         Color{255, 225, 110, 220});
     }
+    EndMode2D();
 }
 
 void DessinerOverlay(const char* titre, const char* sousTitre,
@@ -316,13 +350,13 @@ int main() {
         EtatJeu etat = EtatJeu::Menu;
         std::unique_ptr<Monde> monde;
         Camera2D camera{};
-        camera.offset = {LARGEUR * 0.5f, HAUTEUR * 0.5f};
+        camera.offset = {GetScreenWidth() * 0.5f, GetScreenHeight() * 0.5f};
         camera.rotation = 0.0f;
-        camera.zoom = 1.0f;
+        camera.zoom = CalculerEchelleEcran();
 
         while (!WindowShouldClose()) {
             const float dt = GetFrameTime();
-            const Vector2 souris = GetMousePosition();
+            const Vector2 souris = ConvertirVersInterface(GetMousePosition());
             const bool clique = IsMouseButtonPressed(MOUSE_BUTTON_LEFT) ||
                                 GetTouchPointCount() > 0;
             const CommandesTactiles tactile = LireCommandesTactiles();
@@ -337,6 +371,7 @@ int main() {
 
             BeginDrawing();
             if (etat == EtatJeu::Menu) {
+                BeginMode2D(CreerCameraInterface());
                 DessinerFondMenu();
                 DrawText("Un champ de bataille. Un seul survivant.", (LARGEUR - MeasureText("Un champ de bataille. Un seul survivant.", 20)) / 2, 315, 20, LIGHTGRAY);
                 if (Bouton("JOUER", {440, 390, 400, 68}, souris, clique) ||
@@ -345,9 +380,11 @@ int main() {
                     etat = EtatJeu::Partie;
                 }
                 DrawText("C++17  |  RAYLIB  |  TERRAIN DESTRUCTIBLE", (LARGEUR - MeasureText("C++17  |  RAYLIB  |  TERRAIN DESTRUCTIBLE", 17)) / 2, 650, 17, GRAY);
+                EndMode2D();
             } else if (monde) {
                 DessinerPartie(*monde, camera, tactile);
                 if (etat == EtatJeu::Pause) {
+                    BeginMode2D(CreerCameraInterface());
                     DessinerOverlay("PAUSE", "La partie est suspendue.",
                                     "REPRENDRE", souris, clique);
                     if ((CheckCollisionPointRec(souris, {440, 355, 400, 68}) &&
@@ -358,7 +395,9 @@ int main() {
                         monde.reset();
                         etat = EtatJeu::Menu;
                     }
+                    EndMode2D();
                 } else if (etat == EtatJeu::Victoire) {
+                    BeginMode2D(CreerCameraInterface());
                     DessinerOverlay("VICTOIRE !", "L'adversaire a ete elimine.",
                                     "REJOUER", souris, clique);
                     if (Bouton("REJOUER", {440, 355, 400, 68}, souris, clique)) {
@@ -369,7 +408,9 @@ int main() {
                         monde.reset();
                         etat = EtatJeu::Menu;
                     }
+                    EndMode2D();
                 } else if (etat == EtatJeu::Defaite) {
+                    BeginMode2D(CreerCameraInterface());
                     DessinerOverlay("DEFAITE", "Tu as ete elimine. Reprends le combat.",
                                     "REESSAYER", souris, clique);
                     if (Bouton("REESSAYER", {440, 355, 400, 68}, souris, clique)) {
@@ -380,6 +421,7 @@ int main() {
                         monde.reset();
                         etat = EtatJeu::Menu;
                     }
+                    EndMode2D();
                 }
             }
             EndDrawing();
