@@ -17,6 +17,7 @@ add_executable(BeastfrontNative
     src/Grappin.cpp
     src/Mitraillette.cpp
     src/Projectile.cpp
+    src/SystemeParticules.cpp
     src/Ver.cpp
 )
 target_include_directories(BeastfrontNative PRIVATE include)
