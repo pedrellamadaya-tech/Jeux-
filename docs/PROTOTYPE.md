@@ -4,6 +4,9 @@
 Champ de bataille ouvert inspiré de la composition générale de la capture de référence : terrain désertique vu de côté, forteresses opposées, combattants à différentes profondeurs, mini-carte et cartes d'invocation. Tous les graphismes restent originaux et provisoires.
 
 ## Améliorations de cette version
+- Effets de poussière sous les créatures en déplacement.
+- Animation de respiration/balancement du corps et mouvement de queue pour les animaux terrestres.
+- Effet visuel distinct lorsqu'une créature est éliminée.
 - Déplacement autonome des unités vers les combattants adverses.
 - Recherche de la cible ennemie la plus proche, même si elle se trouve à une profondeur légèrement différente.
 - Approche de la cible, arrêt à portée et attaques automatiques.
