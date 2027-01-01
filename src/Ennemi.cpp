@@ -4,8 +4,8 @@
 #include <cmath>
 
 Ennemi::Ennemi(Vector2 p)
-    : Combattant(p, 15.0f, 70.0f), vitesse_(105.0f), gravite_(900.0f),
-      delaiTir_(1.0f) {}
+    : Combattant(p, 15.0f, 70.0f), vitesseMouvement_{0.0f, 0.0f},
+      vitesse_(105.0f), gravite_(900.0f), delaiTir_(1.0f) {}
 
 bool Ennemi::Collision(const CarteDestructible& carte, Vector2 c) const {
     constexpr int points = 12;
@@ -37,19 +37,14 @@ void Ennemi::MettreAJourTirs(float dt, const CarteDestructible& carte, Combattan
         const int y = static_cast<int>(tir.position.y);
         const bool horsCarte = x < 0 || x >= carte.GetLargeur() ||
                                y < 0 || y >= carte.GetHauteur();
-        if (horsCarte || carte.EstSolide(x, y)) {
-            tir.degats = 0.0f;
-            continue;
-        }
-        if (!cible.EstVivant()) {
+        if (horsCarte || carte.EstSolide(x, y) || !cible.EstVivant()) {
             tir.degats = 0.0f;
             continue;
         }
         const Vector2 p = cible.GetPosition();
         const float dx = p.x - tir.position.x;
         const float dy = p.y - tir.position.y;
-        const float rayonImpact = 15.0f;
-        if (dx * dx + dy * dy <= rayonImpact * rayonImpact) {
+        if (dx * dx + dy * dy <= 15.0f * 15.0f) {
             cible.RecevoirDegats(tir.degats, tir.position);
             tir.degats = 0.0f;
         }
@@ -60,18 +55,40 @@ void Ennemi::MettreAJourTirs(float dt, const CarteDestructible& carte, Combattan
 
 void Ennemi::MettreAJour(float dt, const CarteDestructible& carte, Combattant& cible) {
     if (!EstVivant()) return;
+
     const Vector2 ciblePosition = cible.GetPosition();
     const float dx = ciblePosition.x - position_.x;
     const float direction = std::abs(dx) < 24.0f ? 0.0f : (dx < 0.0f ? -1.0f : 1.0f);
-    const float vitesseX = direction * vitesse_ + impulsionCombat_.x;
+
+    vitesseMouvement_.x = direction * vitesse_ + impulsionCombat_.x;
     impulsionCombat_.x = 0.0f;
-    const float vitesseY = std::min(impulsionCombat_.y + gravite_ * dt, 760.0f);
+    vitesseMouvement_.y = std::min(vitesseMouvement_.y + gravite_ * dt
+                                   + impulsionCombat_.y, 760.0f);
     impulsionCombat_.y = 0.0f;
 
-    Vector2 horizontale{position_.x + vitesseX * dt, position_.y};
-    if (!Collision(carte, horizontale)) position_.x = horizontale.x;
-    Vector2 verticale{position_.x, position_.y + vitesseY * dt};
-    if (!Collision(carte, verticale)) position_.y = verticale.y;
+    const float deplacementX = vitesseMouvement_.x * dt;
+    const int pasX = std::max(1, static_cast<int>(std::ceil(std::abs(deplacementX) / 4.0f)));
+    for (int i = 0; i < pasX; ++i) {
+        Vector2 suivante = position_;
+        suivante.x += deplacementX / static_cast<float>(pasX);
+        if (Collision(carte, suivante)) {
+            vitesseMouvement_.x = 0.0f;
+            break;
+        }
+        position_.x = suivante.x;
+    }
+
+    const float deplacementY = vitesseMouvement_.y * dt;
+    const int pasY = std::max(1, static_cast<int>(std::ceil(std::abs(deplacementY) / 4.0f)));
+    for (int i = 0; i < pasY; ++i) {
+        Vector2 suivante = position_;
+        suivante.y += deplacementY / static_cast<float>(pasY);
+        if (Collision(carte, suivante)) {
+            vitesseMouvement_.y = 0.0f;
+            break;
+        }
+        position_.y = suivante.y;
+    }
 
     delaiTir_ -= dt;
     const float distanceCarree = dx * dx +
