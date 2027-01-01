@@ -5,7 +5,7 @@ class CarteDestructible;
 class Ver final : public Combattant {
 public:
     explicit Ver(Vector2 positionInitiale);
-    void MettreAJour(float deltaTime, const CarteDestructible& carte);
+    void MettreAJour(float deltaTime, const CarteDestructible& carte, Camera2D camera);
     void Dessiner() const override;
     void AjouterVitesse(Vector2 impulsion) noexcept;
     Vector2 GetDirectionVisee() const noexcept;
@@ -20,5 +20,5 @@ private:
     bool CollisionCercle(Vector2 centre, const CarteDestructible& carte) const;
     void DeplacerHorizontalement(float dt, const CarteDestructible& carte);
     void DeplacerVerticalement(float dt, const CarteDestructible& carte);
-    void ActualiserVisee();
+    void ActualiserVisee(Camera2D camera);
 };
