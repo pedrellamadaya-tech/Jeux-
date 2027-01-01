@@ -64,6 +64,12 @@ void Mitraillette::MettreAJour(float dt, CarteDestructible& carte,
 
 void Mitraillette::Dessiner() const {
     for (const Balle& balle : balles_) {
+        const float longueur = std::sqrt(balle.vitesse.x * balle.vitesse.x + balle.vitesse.y * balle.vitesse.y);
+        if (longueur > 0.001f) {
+            const Vector2 arriere{balle.position.x - balle.vitesse.x / longueur * 11.0f,
+                                  balle.position.y - balle.vitesse.y / longueur * 11.0f};
+            DrawLineEx(arriere, balle.position, 2.0f, Color{255, 205, 70, 145});
+        }
         DrawCircleV(balle.position, 2.5f, YELLOW);
         DrawCircleV({balle.position.x - 1.0f, balle.position.y}, 1.0f, WHITE);
     }
