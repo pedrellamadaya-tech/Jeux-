@@ -4,17 +4,21 @@
 #include <stdexcept>
 
 namespace {
+std::size_t CalculerTaille(int largeur, int hauteur) {
+    if (largeur <= 0 || hauteur <= 0) {
+        throw std::invalid_argument("Dimensions de carte invalides.");
+    }
+    return static_cast<std::size_t>(largeur) * static_cast<std::size_t>(hauteur);
+}
+
 constexpr Color TERRE{112, 77, 49, 255};
 constexpr Color AIR{0, 0, 0, 0};
 }
 
 CarteDestructible::CarteDestructible(int largeur, int hauteur)
     : largeur_(largeur), hauteur_(hauteur),
-      solide_(static_cast<std::size_t>(largeur) * hauteur, 0),
-      pixels_(static_cast<std::size_t>(largeur) * hauteur, AIR) {
-    if (largeur <= 0 || hauteur <= 0) {
-        throw std::invalid_argument("Dimensions de carte invalides.");
-    }
+      solide_(CalculerTaille(largeur, hauteur), 0),
+      pixels_(CalculerTaille(largeur, hauteur), AIR) {
     Generer();
 }
 
