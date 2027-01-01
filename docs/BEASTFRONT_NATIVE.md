@@ -71,3 +71,12 @@ BEASTFRONT doit devenir un jeu d'action 2D vivant, lisible et soigné, pas une s
 - Interface cohérente : transitions, boutons avec états survolé/pressé, barres de vie animées et retours visuels.
 - Les effets doivent accompagner des mécaniques fonctionnelles ; aucun écran décoratif ne doit être présenté comme une fonctionnalité jouable.
 - Priorité à la fluidité et à la lisibilité à 60 FPS, avec limitation du nombre de particules et des calculs coûteux.
+
+
+## NATIVE-013 — Feedback visuel et dynamisme
+
+- Le menu anime subtilement les points lumineux et fait respirer le titre.
+- Le HUD affiche des jauges de vie graphiques pour les deux combattants.
+- Le curseur de visée est remplacé en partie par un réticule animé.
+- La caméra applique une secousse brève et amortie lorsqu'un combattant perd des points de vie.
+- Ces effets sont pilotés par le temps et les événements de dégâts ; ils ne remplacent pas les mécaniques de jeu.
