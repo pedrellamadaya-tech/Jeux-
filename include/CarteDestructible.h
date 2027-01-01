@@ -1,5 +1,6 @@
 #pragma once
 #include "raylib.h"
+#include <cstddef>
 #include <cstdint>
 #include <vector>
 
