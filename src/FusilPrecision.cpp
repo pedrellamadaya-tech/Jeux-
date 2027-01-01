@@ -57,8 +57,12 @@ void FusilPrecision::MettreAJour(float dt, CarteDestructible& carte,
 
 void FusilPrecision::Dessiner() const {
     for (const Tir& tir : tirs_) {
-        DrawLineEx({tir.position.x - 12.0f, tir.position.y},
-                   {tir.position.x + 12.0f, tir.position.y}, 2.0f, SKYBLUE);
+        const float longueur = std::sqrt(tir.vitesse.x * tir.vitesse.x + tir.vitesse.y * tir.vitesse.y);
+        if (longueur > 0.001f) {
+            const Vector2 arriere{tir.position.x - tir.vitesse.x / longueur * 34.0f,
+                                  tir.position.y - tir.vitesse.y / longueur * 34.0f};
+            DrawLineEx(arriere, tir.position, 3.0f, Color{90, 190, 255, 190});
+        }
         DrawCircleV(tir.position, 3.0f, WHITE);
     }
 }
