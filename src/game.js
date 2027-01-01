@@ -1,111 +1,38 @@
-const canvas = document.querySelector("#arena");
-const ctx = canvas.getContext("2d");
-const energyEl = document.querySelector("#energy");
-const energyBar = document.querySelector("#energyBar");
-const playerHpEl = document.querySelector("#playerHp");
-const enemyHpEl = document.querySelector("#enemyHp");
-const stateEl = document.querySelector("#matchState");
-const hintEl = document.querySelector("#hint");
-const unitButtons = [...document.querySelectorAll(".unit-card")];
-
-const TYPES = {
-  lion: {name:"Lion solaire", cost:3, hp:115, damage:15, speed:25, range:34, rate:1.05, color:"#f3b957", dark:"#9d5c30", symbol:"♌", size:19},
-  tiger: {name:"Tigre foudre", cost:4, hp:72, damage:23, speed:42, range:30, rate:.72, color:"#f28b49", dark:"#653c31", symbol:"虎", size:17},
-  serpent: {name:"Vipère d'ambre", cost:2, hp:52, damage:11, speed:19, range:115, rate:1.25, color:"#69c4a0", dark:"#285d50", symbol:"蛇", size:15}
+const canvas=document.querySelector("#battle"),ctx=canvas.getContext("2d");
+const $=s=>document.querySelector(s), allyHpEl=$("#allyHp"),foeHpEl=$("#foeHp"),allyBar=$("#allyBar"),foeBar=$("#foeBar"),energyEl=$("#energy"),energyBar=$("#energyBar"),hint=$("#hint"),message=$("#message");
+const TYPES={
+ lion:{name:"Lion solaire",cost:3,hp:155,damage:18,speed:30,range:45,rate:1.1,size:20,color:"#d99a42",dark:"#744323",kind:"lion"},
+ tiger:{name:"Tigre foudre",cost:4,hp:92,damage:26,speed:48,range:38,rate:.72,size:17,color:"#e98238",dark:"#65321f",kind:"tiger"},
+ serpent:{name:"Vipère d'ambre",cost:2,hp:68,damage:13,speed:24,range:125,rate:1.25,size:15,color:"#71b879",dark:"#315b3d",kind:"snake"},
+ dragon:{name:"Wyverne braise",cost:5,hp:115,damage:34,speed:34,range:150,rate:1.5,size:23,color:"#c9533d",dark:"#63302b",kind:"dragon"}
 };
-const lanes = [0.28,0.5,0.72];
-let units, energy, playerHp, enemyHp, selected, last, elapsed, ended, spawnTimer, animationId;
-
-function resize(){
-  const rect=canvas.getBoundingClientRect(), dpr=Math.min(devicePixelRatio||1,2);
-  canvas.width=Math.round(rect.width*dpr); canvas.height=Math.round(rect.height*dpr);
-  ctx.setTransform(dpr,0,0,dpr,0,0);
-  draw();
-}
-function reset(){
-  units=[]; energy=5; playerHp=100; enemyHp=100; selected="lion"; elapsed=0; ended=false; spawnTimer=3; last=performance.now();
-  unitButtons.forEach(b=>b.classList.toggle("selected",b.dataset.unit===selected));
-  updateHud(); hintEl.textContent="Choisis une créature, puis touche une voie.";
-  cancelAnimationFrame(animationId); animationId=requestAnimationFrame(loop);
-}
-function updateHud(){
-  energyEl.textContent=energy.toFixed(1).replace(".0","");
-  energyBar.style.width=(energy*10)+"%";
-  playerHpEl.textContent=Math.max(0,Math.ceil(playerHp));
-  enemyHpEl.textContent=Math.max(0,Math.ceil(enemyHp));
-}
-function summon(type,lane,side="player"){
-  const t=TYPES[type];
-  units.push({type,side,lane,x:side==="player"?fortX(false)+26:fortX(true)-26,hp:t.hp,maxHp:t.hp,attack:0,phase:Math.random()*6});
-}
-function fortX(enemy){return enemy?canvas.clientWidth-34:34}
-function laneY(lane){return canvas.clientHeight*lanes[lane]}
-function loop(now){
-  const dt=Math.min((now-last)/1000,.05); last=now; elapsed+=dt;
-  if(!ended){
-    energy=Math.min(10,energy+dt*.42);
-    spawnTimer-=dt;
-    if(spawnTimer<=0){const lane=Math.floor(Math.random()*3);const type=["lion","tiger","serpent"][Math.floor(Math.random()*3)];summon(type,lane,"enemy");spawnTimer=4.3+Math.random()*2.2;}
-    updateUnits(dt);
-    if(playerHp<=0||enemyHp<=0){ended=true;stateEl.textContent=playerHp<=0?"FORTERESSE DÉTRUITE":"VICTOIRE !";hintEl.textContent=playerHp<=0?"La forteresse est tombée. Recommence pour retenter.":"Tu as remporté cette bataille !";}
-    updateHud();
-  }
-  draw(); animationId=requestAnimationFrame(loop);
-}
-function updateUnits(dt){
-  for(const u of units){
-    const t=TYPES[u.type], direction=u.side==="player"?1:-1;
-    const enemies=units.filter(v=>v.side!==u.side&&v.lane===u.lane&&Math.abs(v.x-u.x)<t.range+TYPES[v.type].size);
-    const target=enemies.sort((a,b)=>Math.abs(a.x-u.x)-Math.abs(b.x-u.x))[0];
-    const enemyFort=u.side==="player"?fortX(true)-24:fortX(false)+24;
-    if(target){
-      u.attack-=dt;
-      if(u.attack<=0){target.hp-=t.damage;u.attack=t.rate;}
-    }else if(Math.abs(enemyFort-u.x)<t.range+15){
-      u.attack-=dt;
-      if(u.attack<=0){if(u.side==="player")enemyHp-=t.damage;else playerHp-=t.damage;u.attack=t.rate;}
-    }else{u.x+=direction*t.speed*dt;}
-    u.phase+=dt*5;
-  }
-  units=units.filter(u=>u.hp>0&&u.x>10&&u.x<canvas.clientWidth-10);
-}
-function draw(){
-  const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
-  const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,"#24434a");g.addColorStop(1,"#142c32");ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
-  // distant hills and sky glow
-  ctx.fillStyle="#36534b";ctx.beginPath();ctx.moveTo(0,h*.22);ctx.quadraticCurveTo(w*.2,h*.03,w*.42,h*.2);ctx.quadraticCurveTo(w*.7,h*.02,w,h*.18);ctx.lineTo(w,0);ctx.lineTo(0,0);ctx.fill();
-  ctx.fillStyle="#b5a16a";ctx.globalAlpha=.12;ctx.beginPath();ctx.arc(w*.5,h*.48,h*.38,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
-  for(let i=0;i<3;i++){const y=laneY(i);ctx.fillStyle=i===1?"#9a855b":"#887650";ctx.globalAlpha=.27;ctx.fillRect(0,y-h*.105,w,h*.21);ctx.globalAlpha=1;ctx.strokeStyle="#d5c18a55";ctx.setLineDash([5,8]);ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();ctx.setLineDash([]);}
-  drawFort(false);drawFort(true);
-  for(const u of units)drawUnit(u);
-}
-function drawFort(enemy){
-  const x=fortX(enemy),h=canvas.clientHeight,y=h*.5;
-  ctx.save();ctx.translate(x,y);ctx.fillStyle=enemy?"#763d42":"#315c68";ctx.strokeStyle=enemy?"#e78a78":"#7dd4c2";ctx.lineWidth=2;
-  ctx.fillRect(-17,-h*.25,34,h*.5);ctx.strokeRect(-17,-h*.25,34,h*.5);
-  for(let i=-1;i<=1;i++){ctx.fillRect(i*13-7,-h*.25-9,14,12);}
-  ctx.fillStyle="#e8d6a5";ctx.fillRect(-5,-h*.1,10,h*.1);ctx.fillStyle="#f1c36b";ctx.beginPath();ctx.moveTo(0,-h*.25-23);ctx.lineTo(0,-h*.25-8);ctx.stroke();
-  ctx.restore();
-}
-function drawUnit(u){
-  const t=TYPES[u.type],y=laneY(u.lane)+Math.sin(u.phase)*2.2,r=t.size;
-  ctx.save();ctx.translate(u.x,y);
-  ctx.fillStyle="#07111a66";ctx.beginPath();ctx.ellipse(0,r+5,r*1.2,5,0,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle=u.side==="player"?t.color:t.dark;ctx.strokeStyle=u.side==="player"?"#ffe4a1":"#f4a29a";ctx.lineWidth=1.5;
-  ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fill();ctx.stroke();
-  ctx.fillStyle="#17212b";ctx.font="bold "+Math.round(r*1.25)+"px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(t.symbol,0,1);
-  ctx.fillStyle="#18212a";ctx.fillRect(-r,-r-8,r*2,3);ctx.fillStyle="#7fe0a7";ctx.fillRect(-r,-r-8,r*2*Math.max(0,u.hp/u.maxHp),3);
-  ctx.restore();
-}
-unitButtons.forEach(b=>b.addEventListener("click",()=>{selected=b.dataset.unit;unitButtons.forEach(x=>x.classList.toggle("selected",x===b));hintEl.textContent=TYPES[selected].name+" sélectionné. Touche une voie pour l'invoquer.";}));
-canvas.addEventListener("pointerdown",e=>{
-  if(ended)return;
-  const rect=canvas.getBoundingClientRect(),y=e.clientY-rect.top;
-  const lane=lanes.reduce((best,v,i)=>Math.abs(y-v*canvas.clientHeight)<Math.abs(y-lanes[best]*canvas.clientHeight)?i:best,0);
-  const t=TYPES[selected];
-  if(energy<t.cost){hintEl.textContent="Énergie insuffisante. Attends sa recharge.";return;}
-  energy-=t.cost;summon(selected,lane);updateHud();hintEl.textContent=t.name+" invoqué sur la voie "+(lane+1)+".";
-});
-document.querySelector("#restart").addEventListener("click",reset);
-window.addEventListener("resize",resize);
-resize();reset();
+let W=0,H=0,dpr=1,units=[],effects=[],energy=8,allyHp=15000,foeHp=13000,selected="lion",last=0,paused=false,ended=false,raf=0,spawn=3,clock=0;
+const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function resize(){const r=canvas.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);draw()}
+function groundY(depth){return H*(.28+depth*.62)}
+function addUnit(type,side,depth){let t=TYPES[type];units.push({type,side,depth,x:side==="ally"?W*.13:W*.87,hp:t.hp,max:t.hp,cool:rand(.1,.8),phase:rand(0,6),walk:rand(0,6),id:Math.random()})}
+function updateHud(){allyHpEl.textContent=Math.ceil(allyHp)+" / 15000";foeHpEl.textContent=Math.ceil(foeHp)+" / 13000";allyBar.style.width=clamp(allyHp/15000*100,0,100)+"%";foeBar.style.width=clamp(foeHp/13000*100,0,100)+"%";energyEl.textContent=Math.floor(energy);energyBar.style.width=energy/10*100+"%"}
+function reset(){units=[];effects=[];energy=8;allyHp=15000;foeHp=13000;ended=false;paused=false;spawn=2.8;clock=0;selected="lion";$("#pause").textContent="Ⅱ";document.querySelectorAll(".card").forEach(b=>b.classList.toggle("selected",b.dataset.unit===selected));addUnit("tiger","foe",.35);addUnit("lion","foe",.62);addUnit("dragon","ally",.43);addUnit("serpent","ally",.72);message.textContent="CHOISIS UNE CRÉATURE";hint.textContent="Sélectionne une carte, puis touche une zone du terrain pour invoquer.";updateHud();cancelAnimationFrame(raf);last=performance.now();raf=requestAnimationFrame(loop)}
+function loop(now){let dt=Math.min((now-last)/1000,.045);last=now;if(!paused&&!ended){clock+=dt;energy=Math.min(10,energy+dt*.5);spawn-=dt;if(spawn<=0){addUnit(["lion","tiger","serpent","dragon"][Math.floor(Math.random()*4)],"foe",rand(.34,.82));spawn=rand(4.8,7.5)}step(dt);if(allyHp<=0||foeHp<=0){ended=true;message.textContent=allyHp<=0?"FORTERESSE ALLIÉE DÉTRUITE":"VICTOIRE !"}}draw();updateHud();raf=requestAnimationFrame(loop)}
+function step(dt){for(let u of units){let t=TYPES[u.type],dir=u.side==="ally"?1:-1;u.phase+=dt*5;u.walk+=dt*7;u.cool-=dt;let target=units.filter(v=>v.side!==u.side&&Math.abs(v.depth-u.depth)<.2&&Math.abs(v.x-u.x)<t.range+TYPES[v.type].size).sort((a,b)=>Math.abs(a.x-u.x)-Math.abs(b.x-u.x))[0];let fort=u.side==="ally"?W*.92:W*.08;if(target){if(u.cool<=0){target.hp-=t.damage;effects.push({x:(u.x+target.x)/2,y:groundY(u.depth)-12,life:.25,color:t.color});u.cool=t.rate}}else if(Math.abs(fort-u.x)<t.range+22){if(u.cool<=0){if(u.side==="ally")foeHp-=t.damage*13;else allyHp-=t.damage*13;effects.push({x:fort,y:groundY(u.depth)-30,life:.4,color:"#ffb65e"});u.cool=t.rate}}else u.x+=dir*t.speed*dt}
+units=units.filter(u=>u.hp>0&&u.x>W*.035&&u.x<W*.965);for(let e of effects)e.life-=dt;effects=effects.filter(e=>e.life>0)}
+function polygon(points,fill,stroke){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1.2;ctx.stroke()}}
+function rock(x,y,s){ctx.fillStyle="#6d4b2c";ctx.beginPath();ctx.moveTo(x-s,y);ctx.lineTo(x-s*.7,y-s*.6);ctx.lineTo(x-s*.15,y-s*.85);ctx.lineTo(x+s*.6,y-s*.45);ctx.lineTo(x+s,y);ctx.closePath();ctx.fill();ctx.fillStyle="#a77b48";ctx.beginPath();ctx.moveTo(x-s*.7,y-s*.6);ctx.lineTo(x-s*.15,y-s*.85);ctx.lineTo(x+s*.2,y-s*.35);ctx.lineTo(x-s*.3,y-s*.22);ctx.fill()}
+function shrub(x,y,s){ctx.strokeStyle="#594923";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-s*.2,y-s);ctx.moveTo(x,y);ctx.lineTo(x+s*.3,y-s*.8);ctx.stroke();ctx.fillStyle="#66713a";ctx.beginPath();ctx.ellipse(x-s*.2,y-s*.85,s*.23,s*.12,-.5,0,Math.PI*2);ctx.ellipse(x+s*.3,y-s*.7,s*.2,s*.1,.5,0,Math.PI*2);ctx.fill()}
+function draw(){if(!W||!H)return;let sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,"#d5a45d");sky.addColorStop(.28,"#b77b3f");sky.addColorStop(.3,"#c18b4d");sky.addColorStop(1,"#d4a15d");ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+ctx.fillStyle="#8b5c35";ctx.beginPath();ctx.moveTo(0,H*.31);ctx.quadraticCurveTo(W*.1,H*.14,W*.23,H*.27);ctx.quadraticCurveTo(W*.36,H*.12,W*.49,H*.28);ctx.quadraticCurveTo(W*.68,H*.1,W*.82,H*.26);ctx.quadraticCurveTo(W*.91,H*.15,W,H*.29);ctx.lineTo(W,H*.42);ctx.lineTo(0,H*.42);ctx.fill();
+for(let i=0;i<18;i++){let x=(i*173%Math.max(1,W)),y=H*(.27+(i%4)*.035);rock(x,y,rand(9,25))}
+let ground=ctx.createLinearGradient(0,H*.28,0,H);ground.addColorStop(0,"#b47b3f");ground.addColorStop(.5,"#d3a15c");ground.addColorStop(1,"#a86d37");ctx.fillStyle=ground;ctx.fillRect(0,H*.29,W,H*.71);
+for(let i=0;i<90;i++){let x=(i*97%W),y=H*(.34+(i*37%60)/100),r=(i%3)+.5;ctx.fillStyle=i%2?"#79502e55":"#f0c47a55";ctx.beginPath();ctx.ellipse(x,y,r*2,r*.6,0,0,Math.PI*2);ctx.fill()}
+for(let i=0;i<13;i++)shrub((i*139+40)%W,H*(.37+(i%5)*.11),rand(7,15));
+drawFort("ally");drawFort("foe");
+units.sort((a,b)=>a.depth-b.depth);for(let u of units)drawBeast(u);
+for(let e of effects){ctx.globalAlpha=e.life*3;ctx.fillStyle=e.color;ctx.beginPath();ctx.arc(e.x,e.y,12*(1-e.life)+3,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1}
+if(paused){ctx.fillStyle="#120c0acc";ctx.fillRect(0,0,W,H);ctx.fillStyle="#fff0d1";ctx.font="bold 24px system-ui";ctx.textAlign="center";ctx.fillText("PAUSE",W/2,H/2)}}
+function drawFort(side){let left=side==="ally",x=left?W*.045:W*.955,y=H*.53,sgn=left?1:-1;ctx.save();ctx.translate(x,y);ctx.scale(sgn,1);ctx.fillStyle="#503b2b";ctx.fillRect(-4,-H*.18,30,H*.18);polygon([[0,-H*.18],[4,-H*.3],[26,-H*.3],[30,-H*.18]],"#b99a6b","#503a28");ctx.fillStyle=left?"#47788b":"#8b4543";ctx.fillRect(7,-H*.29,13,H*.11);ctx.fillStyle="#d4b477";for(let i=0;i<3;i++)ctx.fillRect(i*10-3,-H*.34,8,9);ctx.strokeStyle="#39251c";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(12,-H*.34);ctx.lineTo(12,-H*.48);ctx.stroke();polygon([[12,-H*.48],[29,-H*.44],[12,-H*.4]],left?"#6eb9c9":"#d56b52");ctx.restore()}
+function drawBeast(u){let t=TYPES[u.type],x=u.x,y=groundY(u.depth)+Math.sin(u.phase)*2,scale=.62+u.depth*.52,r=t.size*scale,dir=u.side==="ally"?1:-1;ctx.save();ctx.translate(x,y);ctx.scale(dir*scale,scale);ctx.fillStyle="#4b2d1c66";ctx.beginPath();ctx.ellipse(0,15,r*1.55,6,0,0,Math.PI*2);ctx.fill();let body=u.side==="ally"?t.color:t.dark;ctx.strokeStyle="#37241d";ctx.lineWidth=1.5;
+if(u.type==="snake"){ctx.strokeStyle=body;ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(-r*1.6,5);ctx.quadraticCurveTo(-r,15,r*.2,5);ctx.quadraticCurveTo(r*1.2,-7,r*1.5,0);ctx.stroke();ctx.fillStyle=body;ctx.beginPath();ctx.arc(r*1.5,-1,7,0,Math.PI*2);ctx.fill();ctx.fillStyle="#f8e3a3";ctx.fillRect(r*1.8,-3,4,2)}else{ctx.fillStyle=body;ctx.beginPath();ctx.ellipse(0,1,r*1.35,r*.65,0,0,Math.PI*2);ctx.fill();ctx.stroke();let leg=Math.sin(u.walk)*3;for(let k of [-1,1])for(let j of [-1,1]){ctx.strokeStyle=t.dark;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(k*r*.75,5);ctx.lineTo(k*r*.75+leg*j,14);ctx.stroke()}ctx.beginPath();ctx.arc(r*.95,-r*.28,r*.43,0,Math.PI*2);ctx.fill();ctx.fillStyle="#f4dfb0";ctx.beginPath();ctx.arc(r*1.08,-r*.34,1.7,0,Math.PI*2);ctx.fill();if(u.type==="lion"){ctx.fillStyle="#9b5a2e";ctx.beginPath();ctx.arc(r*1.02,-r*.28,r*.53,0,Math.PI*2);ctx.fill();ctx.fillStyle=body;ctx.beginPath();ctx.arc(r*1.1,-r*.3,r*.32,0,Math.PI*2);ctx.fill()}if(u.type==="tiger"){ctx.strokeStyle="#3b241c";ctx.lineWidth=2;for(let k=-1;k<=1;k++){ctx.beginPath();ctx.moveTo(k*r*.5,-r*.35);ctx.lineTo(k*r*.5+3,r*.25);ctx.stroke()}}if(u.type==="dragon"){ctx.fillStyle="#77352e";polygon([[-r*.3,-4],[-r*1.3,-r*1.4],[-r*.1,-r*.7],[r*.2,-r*.2]],"#873d32");ctx.fillStyle="#e56c42";ctx.beginPath();ctx.moveTo(r*1.3,-r*.3);ctx.lineTo(r*2.1,-r*.65);ctx.lineTo(r*1.5,-r*.05);ctx.fill()}}
+ctx.fillStyle="#241b16";ctx.fillRect(-r,-r*1.15,r*2,3);ctx.fillStyle="#7ee18a";ctx.fillRect(-r,-r*1.15,r*2*clamp(u.hp/u.max,0,1),3);ctx.restore()}
+document.querySelectorAll(".card").forEach(b=>b.addEventListener("click",()=>{selected=b.dataset.unit;document.querySelectorAll(".card").forEach(x=>x.classList.toggle("selected",x===b));message.textContent=TYPES[selected].name.toUpperCase()+" SÉLECTIONNÉE";hint.textContent="Touche le terrain pour invoquer "+TYPES[selected].name+"."}));
+canvas.addEventListener("pointerdown",e=>{if(paused||ended)return;let t=TYPES[selected];if(energy<t.cost){hint.textContent="Énergie insuffisante : attends sa recharge.";return}let rect=canvas.getBoundingClientRect(),depth=clamp((e.clientY-rect.top)/H,.34,.88);energy-=t.cost;addUnit(selected,"ally",depth);hint.textContent=t.name+" invoqué sur le champ de bataille.";message.textContent="COMBAT EN COURS"});
+$("#pause").addEventListener("click",()=>{paused=!paused;$("#pause").textContent=paused?"▶":"Ⅱ";message.textContent=paused?"BATAILLE EN PAUSE":"COMBAT EN COURS"});$("#restart").addEventListener("click",reset);window.addEventListener("resize",resize);resize();reset();
