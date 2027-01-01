@@ -15,7 +15,7 @@ const TYPES = {
 };
 
 let W=0,H=0,dpr=1,units=[],effects=[],projectiles=[],energy=8;
-let allyHp=15000,foeHp=13000,selected="lion",last=0,paused=false,ended=false,raf=0,spawn=2.4,clock=0,nextId=1;
+let allyHp=15000,allyMaxHp=15000,foeHp=13000,selected="lion",last=0,paused=false,ended=false,raf=0,spawn=2.4,clock=0,nextId=1;
 const rand=(a,b)=>a+Math.random()*(b-a);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const depthY=(d)=>H*(.29+d*.61);
@@ -32,13 +32,13 @@ function addUnit(type,side,depth){
     dead:false,knock:0,seed:rand(0,100),target:null,dustTimer:rand(.02,.16)});
 }
 function updateHud(){
-  ui.allyHp.textContent=Math.ceil(allyHp)+" / 15000"; ui.foeHp.textContent=Math.ceil(foeHp)+" / 13000";
-  ui.allyBar.style.width=clamp(allyHp/15000*100,0,100)+"%";
+  ui.allyHp.textContent=Math.ceil(allyHp)+" / "+allyMaxHp; ui.foeHp.textContent=Math.ceil(foeHp)+" / 13000";
+  ui.allyBar.style.width=clamp(allyHp/allyMaxHp*100,0,100)+"%";
   ui.foeBar.style.width=clamp(foeHp/13000*100,0,100)+"%";
   ui.energy.textContent=Math.floor(energy); ui.energyBar.style.width=(energy/10*100)+"%";
 }
 function reset(){
-  units=[];effects=[];projectiles=[];energy=8;allyHp=15000;foeHp=13000;ended=false;paused=false;
+  units=[];effects=[];projectiles=[];energy=8;allyHp=15000;allyMaxHp=15000;foeHp=13000;ended=false;paused=false;
   spawn=2.4;clock=0;selected="lion";ui.pause.textContent="Ⅱ";
   document.querySelectorAll(".card").forEach(b=>b.classList.toggle("selected",b.dataset.unit===selected));
   addUnit("tiger","foe",.38);addUnit("lion","foe",.67);
@@ -49,7 +49,7 @@ function reset(){
 function loop(now){
   const dt=Math.min((now-last)/1000,.04);last=now;
   if(!paused&&!ended){
-    clock+=dt;energy=Math.min(10,energy+dt*.58);spawn-=dt;
+    clock+=dt;energy=Math.min(10,energy+dt*(.58+(energyLevel-1)*.12));spawn-=dt;
     if(spawn<=0){const pool=["lion","tiger","serpent","dragon"];addUnit(pool[Math.floor(Math.random()*pool.length)],"foe",rand(.35,.82));spawn=rand(4.1,6.2);}
     simulate(dt);
     if(allyHp<=0||foeHp<=0){ended=true;ui.message.textContent=allyHp<=0?"FORTERESSE ALLIÉE DÉTRUITE":"VICTOIRE !";}
@@ -204,7 +204,7 @@ document.querySelectorAll("[data-buy]").forEach(button=>button.addEventListener(
 }));
 $("#upgradeFort").addEventListener("click",()=>{
   if(coins<1000){$("#upgradeStatus").textContent="Il faut 1 000 pièces pour améliorer la forteresse.";return;}
-  coins-=1000;fortLevel++;allyHp+=2000;$("#upgradeStatus").textContent="Forteresse améliorée au niveau "+fortLevel+". (Test local)";updateHud();
+  coins-=1000;fortLevel++;allyMaxHp+=2000;allyHp+=2000;$("#upgradeStatus").textContent="Forteresse améliorée au niveau "+fortLevel+". (Test local)";updateHud();
 });
 $("#upgradeEnergy").addEventListener("click",()=>{
   if(crystals<10){$("#upgradeStatus").textContent="Il faut 10 cristaux. Solde actuel : "+crystals+".";return;}
@@ -215,4 +215,4 @@ $("#evolveLion").addEventListener("click",()=>{
   lionCards-=3;TYPES.lion.damage+=8;TYPES.lion.hp+=45;$("#evolveLion").textContent="LION ÉVOLUÉ · ATTAQUE +8";
   $("#evolveLion").disabled=true;
 });
-\nresize();reset();
+resize();reset();
