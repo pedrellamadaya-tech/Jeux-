@@ -41,7 +41,7 @@ g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -I"C:\raylib\include" -L"C:\raylib\l
 
 ## Limites connues
 - Aucun fichier audio n'a été ajouté ; les sons sont reportés jusqu'à l'ajout de ressources audio libres et vérifiées.
-- Les particules sont simples et attachées aux explosions du bazooka et des grenades.
+- Les explosions du bazooka et des grenades produisent des particules ; les impacts de dégâts produisent aussi des gerbes colorées pour les deux combattants.
 - Les grenades rebondissent avec une physique simplifiée.
 - Le match actuel oppose un joueur à un seul ennemi ; pas encore de multijoueur, de sélection de carte ni de système de manches.
 - Compilation et exécution réelles restent à valider dans un environnement disposant de Raylib.
@@ -97,3 +97,10 @@ BEASTFRONT doit devenir un jeu d'action 2D vivant, lisible et soigné, pas une s
 - Les projectiles du bazooka, de la mitraillette, du fusil de précision et les tirs ennemis affichent une traînée orientée selon leur vitesse.
 - Les traînées sont dessinées en temps réel à partir de la position et de la vitesse de chaque projectile ; elles ne sont pas des images statiques.
 - Les collisions, dégâts, vitesses et cadences de tir ne sont pas modifiés par cette amélioration visuelle.
+
+
+## NATIVE-016 — Impacts de combat et correction de compilation
+
+- Correction de l'inclusion de `<cmath>` dans `src/Projectile.cpp` : la directive était mal formée et empêchait la compilation Linux.
+- Ajout d'un système de particules d'impact dans le monde : gerbe bleu clair lorsque le joueur est touché, rouge-orangé lorsque l'ennemi est touché.
+- Les particules sont mises à jour avec le delta temps et dessinées dans l'espace du monde, derrière les combattants ; elles accompagnent les dégâts de toutes les armes, sans modifier les dégâts ni les collisions.
