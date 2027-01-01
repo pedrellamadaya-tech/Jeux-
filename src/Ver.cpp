@@ -4,9 +4,10 @@
 #include <cmath>
 
 Ver::Ver(Vector2 p)
-    : position_(p), vitesse_{0.0f, 0.0f}, directionVisee_{1.0f, 0.0f},
-      rayon_(13.0f), vitesseDeplacement_(205.0f),
-      puissanceSaut_(390.0f), gravite_(980.0f), auSol_(false) {}
+    : position_(p), vitesse_{0.0f, 0.0f}, impulsionExterne_{0.0f, 0.0f},
+      directionVisee_{1.0f, 0.0f}, rayon_(13.0f),
+      vitesseDeplacement_(205.0f), puissanceSaut_(390.0f),
+      gravite_(980.0f), auSol_(false) {}
 
 bool Ver::CollisionCercle(Vector2 c, const CarteDestructible& carte) const {
     constexpr int points = 16;
@@ -66,11 +67,16 @@ void Ver::MettreAJour(float dt, const CarteDestructible& carte) {
     float direction = 0.0f;
     if (IsKeyDown(KEY_A) || IsKeyDown(KEY_LEFT)) direction -= 1.0f;
     if (IsKeyDown(KEY_D) || IsKeyDown(KEY_RIGHT)) direction += 1.0f;
-    vitesse_.x = direction * vitesseDeplacement_;
+
+    vitesse_.x = direction * vitesseDeplacement_ + impulsionExterne_.x;
+    vitesse_.y += impulsionExterne_.y;
+    impulsionExterne_ = {0.0f, 0.0f};
+
     if (auSol_ && IsKeyPressed(KEY_SPACE)) {
         vitesse_.y = -puissanceSaut_;
         auSol_ = false;
     }
+
     DeplacerHorizontalement(dt, carte);
     DeplacerVerticalement(dt, carte);
     ActualiserVisee();
@@ -84,5 +90,11 @@ void Ver::Dessiner() const {
         {position_.x + directionVisee_.x * 34.0f,
          position_.y + directionVisee_.y * 34.0f}, 3.0f, YELLOW);
 }
+
+void Ver::AjouterVitesse(Vector2 impulsion) noexcept {
+    impulsionExterne_.x += impulsion.x;
+    impulsionExterne_.y += impulsion.y;
+}
+
 Vector2 Ver::GetPosition() const noexcept { return position_; }
 Vector2 Ver::GetDirectionVisee() const noexcept { return directionVisee_; }
