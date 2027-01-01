@@ -10,6 +10,8 @@
 - Caméra 2D qui suit le joueur et reste dans les limites de la carte ; HUD fixe à l'écran.
 - Système de particules avec dispersion, gravité et fondu alpha.
 - Bazooka et grenades produisent des particules à l'explosion.
+- Animations procédurales des combattants : segments ondulants, pulsation visuelle de l'ennemi et effets de halo.
+- Barres de vie contrastées avec fond, contour et couleur qui évolue selon les points de vie.
 - Mitraillette : 8 dégâts par balle, portée 720 px.
 - Fusil de précision : 55 dégâts, portée 1100 px, délai de 0,85 s.
 - Grenade : lancer balistique, rebond simple, explosion après 2 secondes, 72 dégâts maximum dans un rayon de 76 px et excavation.
@@ -45,5 +47,5 @@ g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -I"C:\raylib\include" -L"C:\raylib\l
 ## Prochaines étapes
 1. Compiler et tester sur Windows avec Raylib, puis corriger les erreurs éventuelles.
 2. Ajouter des ressources audio libres et des effets sonores.
-3. Améliorer les animations et les comportements ennemis.
+3. Améliorer les comportements ennemis et les effets de combat.
 4. Ajouter plusieurs cartes, adversaires et modes de jeu.
