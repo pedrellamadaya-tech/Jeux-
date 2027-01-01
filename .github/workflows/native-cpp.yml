@@ -59,10 +59,18 @@ jobs:
       - name: Compile Windows executable
         run: cmake --build build --parallel 2
 
-      - name: Upload Windows executable
+      - name: Prepare portable Windows package
+        run: |
+          mkdir -p dist
+          cp build/BeastfrontNative.exe dist/
+          cp /mingw64/bin/libgcc_s_seh-1.dll dist/
+          cp /mingw64/bin/libstdc++-6.dll dist/
+          cp /mingw64/bin/libwinpthread-1.dll dist/
+
+      - name: Upload portable Windows package
         uses: actions/upload-artifact@v4
         with:
           name: Beastfront-Windows-x64
-          path: build/BeastfrontNative.exe
+          path: dist/
           if-no-files-found: error
           retention-days: 7
