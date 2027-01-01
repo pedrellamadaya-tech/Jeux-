@@ -10,6 +10,8 @@ add_executable(BeastfrontNative
     src/Arme.cpp
     src/Bazooka.cpp
     src/CarteDestructible.cpp
+    src/Combattant.cpp
+    src/Ennemi.cpp
     src/Grappin.cpp
     src/Projectile.cpp
     src/Ver.cpp
