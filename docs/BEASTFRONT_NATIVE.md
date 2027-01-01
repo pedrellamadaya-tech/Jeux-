@@ -119,3 +119,8 @@ BEASTFRONT doit devenir un jeu d'action 2D vivant, lisible et soigné, pas une s
 - Le workflow Windows prépare désormais un dossier `dist/` contenant `BeastfrontNative.exe` et les bibliothèques d'exécution MinGW nécessaires (`libgcc_s_seh-1.dll`, `libstdc++-6.dll`, `libwinpthread-1.dll`).
 - L'artefact `Beastfront-Windows-x64` doit contenir l'exécutable et ces DLL côte à côte afin d'éviter les erreurs de démarrage dues aux runtimes MinGW absents.
 - La validation réelle de l'ouverture de la fenêtre et du gameplay reste à effectuer sur un PC Windows.
+
+
+## Priorité Android — décision du 1er janvier 2027
+
+La feuille de route de référence est désormais `docs/MOBILE_FIRST.md`. Android est la cible de livraison prioritaire ; PC est secondaire. Le projet actuel ne doit pas être décrit comme mobile-ready : les entrées sont encore clavier/souris, la configuration Android n'est pas encore présente et aucun APK n'a été produit. Les étapes de portage et les critères de validation sont consignés dans `docs/MOBILE_FIRST.md`.
