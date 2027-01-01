@@ -16,6 +16,8 @@ private:
     std::vector<Projectile> projectiles_;
     SystemeParticules particules_;
     float vitesseProjectile_;
+    float cadence_;
+    float tempsAvantTir_;
     int rayonExplosion_;
     void Exploser(Vector2 position, CarteDestructible& carte,
                   const std::vector<Combattant*>& combattants);
