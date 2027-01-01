@@ -38,7 +38,7 @@ function updateHud(){
   ui.energy.textContent=Math.floor(energy); ui.energyBar.style.width=(energy/10*100)+"%";
 }
 function reset(){
-  units=[];effects=[];projectiles=[];energy=8;allyHp=15000;allyMaxHp=15000;foeHp=13000;ended=false;paused=false;
+  units=[];effects=[];projectiles=[];energy=8;kills=0;rewarded=false;$("#resultOverlay").hidden=true;allyHp=15000;allyMaxHp=15000;foeHp=13000;ended=false;paused=false;
   spawn=2.4;clock=0;selected="lion";ui.pause.textContent="Ⅱ";
   document.querySelectorAll(".card").forEach(b=>b.classList.toggle("selected",b.dataset.unit===selected));
   addUnit("tiger","foe",.38);addUnit("lion","foe",.67);
@@ -52,7 +52,7 @@ function loop(now){
     clock+=dt;energy=Math.min(10,energy+dt*(.58+(energyLevel-1)*.12));spawn-=dt;
     if(spawn<=0){const pool=["lion","tiger","serpent","dragon"];addUnit(pool[Math.floor(Math.random()*pool.length)],"foe",rand(.35,.82));spawn=rand(4.1,6.2);}
     simulate(dt);
-    if(allyHp<=0||foeHp<=0){ended=true;ui.message.textContent=allyHp<=0?"FORTERESSE ALLIÉE DÉTRUITE":"VICTOIRE !";}
+    if(allyHp<=0||foeHp<=0){ended=true;const won=foeHp<=0;ui.message.textContent=won?"VICTOIRE !":"FORTERESSE ALLIÉE DÉTRUITE";$("#resultTitle").textContent=won?"VICTOIRE":"DÉFAITE";$("#kills").textContent=kills;$("#lifeLeft").textContent=Math.max(0,Math.round(allyHp/allyMaxHp*100))+"%";$("#resultOverlay").hidden=false;if(won&&!rewarded){coins+=187;$("#coins").textContent=coins;rewarded=true;}}
   }
   draw();updateHud();raf=requestAnimationFrame(loop);
 }
@@ -104,7 +104,7 @@ function simulate(dt){
     else{p.x+=dx/d*p.speed*dt;p.y+=dy/d*p.speed*dt;p.life-=dt;}
   }
   projectiles=projectiles.filter(p=>p.life>0);
-  for(const u of units){if(u.hp<=0&&!u.dead){u.dead=true;effects.push({x:u.x,y:depthY(u.depth)-8,life:.5,max:.5,color:TYPES[u.type].color,kind:"death"});}}
+  for(const u of units){if(u.hp<=0&&!u.dead){u.dead=true;if(u.side==="foe")kills++;effects.push({x:u.x,y:depthY(u.depth)-8,life:.5,max:.5,color:TYPES[u.type].color,kind:"death"});}}
   units=units.filter(u=>u.hp>0&&u.x>W*.025&&u.x<W*.975);
   for(const e of effects)e.life-=dt;effects=effects.filter(e=>e.life>0);
 }
@@ -188,9 +188,9 @@ canvas.addEventListener("pointerdown",e=>{
   energy-=t.cost;addUnit(selected,"ally",depth);ui.hint.textContent=t.name+" rejoint le combat !";ui.message.textContent="COMBAT EN COURS";
 });
 ui.pause.addEventListener("click",()=>{paused=!paused;ui.pause.textContent=paused?"▶":"Ⅱ";ui.message.textContent=paused?"BATAILLE EN PAUSE":"COMBAT EN COURS";});
-$("#restart").addEventListener("click",reset);window.addEventListener("resize",resize);
+$("#restart").addEventListener("click",reset);$("#resultMore").addEventListener("click",()=>{$("#resultOverlay").hidden=true;});$("#resultNext").addEventListener("click",()=>{stage++;$(".stage b").textContent=String(stage).padStart(2,"0");reset();});window.addEventListener("resize",resize);
 
-let coins=1000,crystals=2,fortLevel=1,energyLevel=1,lionCards=3;
+let coins=1000,crystals=2,fortLevel=1,energyLevel=1,lionCards=3,kills=0,stage=1,rewarded=false;
 document.querySelectorAll("[data-screen]").forEach(button=>button.addEventListener("click",()=>{
   const name=button.dataset.screen;
   document.querySelectorAll("[data-screen]").forEach(b=>b.classList.toggle("active",b===button));
