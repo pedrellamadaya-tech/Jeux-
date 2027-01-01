@@ -40,11 +40,20 @@ Livrer une application Android installable (APK) en mode paysage, jouable sur é
 ## Ordre des missions
 
 - **MOBILE-001 — Audit de portabilité :** identifier les dépendances, appels clavier/souris, tailles fixes et fonctions incompatibles avec Android.
-- **MOBILE-002 — Cible Android :** intégrer le projet Android officiel Raylib/NDK et compiler un APK minimal.
+- **MOBILE-002 — Cible Android :** intégrer le projet Android Raylib/NDK et compiler un APK minimal. (Structure Gradle/NativeActivity et CMake ajoutée ; validation CI en cours.)
 - **MOBILE-003 — Couche d'entrées :** abstraire clavier/souris et commandes tactiles sans dupliquer les mécaniques.
 - **MOBILE-004 — HUD et menus tactiles :** adapter toute l'interface au paysage mobile.
 - **MOBILE-005 — Validation appareil :** tester installation, commandes, performances et stabilité sur téléphone.
 - **MOBILE-006 — Publication :** préparer un APK de distribution et documenter l'installation.
+
+## Avancement MOBILE-002 — 1er janvier 2027
+
+- Structure Gradle Android créée dans `android/`.
+- Application NativeActivity en paysage, package `com.beastfront.game`.
+- Cible CMake native C++17, Raylib 5.5 et pont raymob épinglé sur un commit.
+- ABI configurées : `arm64-v8a` et `armeabi-v7a`.
+- Job GitHub Actions ajouté pour produire un APK debug et publier l'artefact.
+- La compilation Android n'est pas encore confirmée ; attendre le résultat du workflow avant d'annoncer un APK.
 
 ## État honnête au démarrage
 
