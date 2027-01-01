@@ -51,14 +51,14 @@ void Ver::DeplacerVerticalement(float dt, const CarteDestructible& carte) {
     }
 }
 
-void Ver::ActualiserVisee() {
-    const Vector2 souris = GetMousePosition();
+void Ver::ActualiserVisee(Camera2D camera) {
+    const Vector2 souris = GetScreenToWorld2D(GetMousePosition(), camera);
     const Vector2 d{souris.x - position_.x, souris.y - position_.y};
     const float longueur = std::sqrt(d.x * d.x + d.y * d.y);
     if (longueur > 0.001f) directionVisee_ = {d.x / longueur, d.y / longueur};
 }
 
-void Ver::MettreAJour(float dt, const CarteDestructible& carte) {
+void Ver::MettreAJour(float dt, const CarteDestructible& carte, Camera2D camera) {
     float direction = 0.0f;
     if (IsKeyDown(KEY_A) || IsKeyDown(KEY_LEFT)) direction -= 1.0f;
     if (IsKeyDown(KEY_D) || IsKeyDown(KEY_RIGHT)) direction += 1.0f;
@@ -77,7 +77,7 @@ void Ver::MettreAJour(float dt, const CarteDestructible& carte) {
     }
     DeplacerHorizontalement(dt, carte);
     DeplacerVerticalement(dt, carte);
-    ActualiserVisee();
+    ActualiserVisee(camera);
 }
 
 void Ver::Dessiner() const {
