@@ -13,10 +13,12 @@ public:
     bool EstVivant() const noexcept;
     float GetPointsDeVie() const noexcept;
     Vector2 GetPosition() const noexcept;
+    bool EstEnFlash() const noexcept;
 
 protected:
     Vector2 position_;
     float rayon_;
     float pointsDeVie_;
     Vector2 impulsionCombat_;
+    double finFlash_;
 };
