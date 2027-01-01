@@ -51,17 +51,21 @@ void Ver::DeplacerVerticalement(float dt, const CarteDestructible& carte) {
     }
 }
 
-void Ver::ActualiserVisee(Camera2D camera) {
-    const Vector2 souris = GetScreenToWorld2D(GetMousePosition(), camera);
-    const Vector2 d{souris.x - position_.x, souris.y - position_.y};
+void Ver::ActualiserVisee(Camera2D camera, Vector2 viseeEcran, bool viseeMobile) {
+    const Vector2 ecran = viseeMobile ? viseeEcran : GetMousePosition();
+    const Vector2 cible = GetScreenToWorld2D(ecran, camera);
+    const Vector2 d{cible.x - position_.x, cible.y - position_.y};
     const float longueur = std::sqrt(d.x * d.x + d.y * d.y);
     if (longueur > 0.001f) directionVisee_ = {d.x / longueur, d.y / longueur};
 }
 
-void Ver::MettreAJour(float dt, const CarteDestructible& carte, Camera2D camera) {
-    float direction = 0.0f;
+void Ver::MettreAJour(float dt, const CarteDestructible& carte, Camera2D camera,
+                      float directionMobile, bool sautMobile,
+                      Vector2 viseeEcran, bool viseeMobile) {
+    float direction = directionMobile;
     if (IsKeyDown(KEY_A) || IsKeyDown(KEY_LEFT)) direction -= 1.0f;
     if (IsKeyDown(KEY_D) || IsKeyDown(KEY_RIGHT)) direction += 1.0f;
+    direction = std::clamp(direction, -1.0f, 1.0f);
     const float friction = auSol_ ? 0.72f : 0.985f;
     if (direction != 0.0f) vitesse_.x = direction * vitesseDeplacement_;
     else vitesse_.x *= std::pow(friction, dt * 60.0f);
@@ -71,13 +75,16 @@ void Ver::MettreAJour(float dt, const CarteDestructible& carte, Camera2D camera)
     impulsionExterne_ = {0.0f, 0.0f};
     impulsionCombat_ = {0.0f, 0.0f};
 
-    if (auSol_ && IsKeyPressed(KEY_SPACE)) {
+    const bool sautDemande = IsKeyPressed(KEY_SPACE) ||
+                             (sautMobile && !sautMobilePrecedent_);
+    sautMobilePrecedent_ = sautMobile;
+    if (auSol_ && sautDemande) {
         vitesse_.y = -puissanceSaut_;
         auSol_ = false;
     }
     DeplacerHorizontalement(dt, carte);
     DeplacerVerticalement(dt, carte);
-    ActualiserVisee(camera);
+    ActualiserVisee(camera, viseeEcran, viseeMobile);
 }
 
 void Ver::Dessiner() const {
