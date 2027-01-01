@@ -100,6 +100,8 @@ void Ver::Dessiner() const {
                           82, 255});
     }
     DrawCircleV(position_, rayon_, couleur);
+    if (EstEnFlash())
+        DrawCircleV(position_, rayon_ + 2.0f, Color{255, 255, 255, 175});
     DrawCircleV({position_.x + directionVisee_.x * 5.0f,
                  position_.y + directionVisee_.y * 5.0f}, 3.5f, WHITE);
     DrawLineEx(position_, {position_.x + directionVisee_.x * 34.0f,
