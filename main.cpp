@@ -156,8 +156,47 @@ void MettreAJourPartie(Monde& monde, float dt, Camera2D& camera) {
                      HAUTEUR * 0.5f + std::cos(static_cast<float>(GetTime()) * 61.0f) * intensite};
 }
 
+void DessinerFondSouterrain() {
+    const float temps = static_cast<float>(GetTime());
+    DrawRectangleGradientV(0, 0, LARGEUR_CARTE, HAUTEUR_CARTE,
+                           Color{7, 15, 31, 255}, Color{24, 31, 48, 255});
+
+    // Lueurs lointaines : positions déterministes, scintillement léger.
+    for (int i = 0; i < 76; ++i) {
+        const int x = (i * 193 + 71) % LARGEUR_CARTE;
+        const int y = 55 + (i * 107) % 650;
+        const float pulse = 0.45f + 0.55f * (0.5f + 0.5f *
+            std::sin(temps * (1.1f + static_cast<float>(i % 5) * 0.23f) + i));
+        const float rayon = (i % 9 == 0 ? 2.8f : 1.3f) * pulse;
+        DrawCircle(x, y, rayon, Color{112, 190, 220, static_cast<unsigned char>(70.0f + 120.0f * pulse)});
+    }
+
+    // Reliefs de cavernes en arrière-plan, masqués naturellement par le terrain.
+    const Color rocheLointaine{17, 30, 49, 255};
+    const Color rocheIntermediaire{23, 39, 58, 255};
+    for (int i = 0; i < 8; ++i) {
+        const float x = static_cast<float>(i * 370 - 100);
+        const float sommet = 565.0f + static_cast<float>((i * 47) % 130);
+        DrawTriangle({x, 940.0f}, {x + 185.0f, sommet}, {x + 390.0f, 940.0f},
+                     (i % 2 == 0) ? rocheLointaine : rocheIntermediaire);
+        DrawCircle(static_cast<int>(x + 185.0f), static_cast<int>(sommet + 95.0f),
+                   22.0f + static_cast<float>(i % 3) * 7.0f,
+                   Color{31, 83, 104, 28});
+    }
+
+    // Cristaux lumineux très discrets pour donner une échelle au décor.
+    for (int i = 0; i < 12; ++i) {
+        const float x = static_cast<float>((i * 211 + 120) % LARGEUR_CARTE);
+        const float y = 675.0f + static_cast<float>((i * 53) % 105);
+        const float pulse = 0.65f + 0.35f * std::sin(temps * 1.7f + i * 0.8f);
+        DrawCircleV({x, y}, 8.0f * pulse, Color{40, 170, 190, 22});
+        DrawCircleV({x, y}, 2.0f * pulse, Color{100, 225, 230, 115});
+    }
+}
+
 void DessinerPartie(const Monde& monde, Camera2D camera) {
     BeginMode2D(camera);
+    DessinerFondSouterrain();
     monde.carte->Dessiner();
     monde.grappin->Dessiner(monde.joueur->GetPosition());
     monde.particulesImpact.Dessiner();
