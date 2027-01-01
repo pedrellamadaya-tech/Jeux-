@@ -12,6 +12,8 @@ add_executable(BeastfrontNative
     src/CarteDestructible.cpp
     src/Combattant.cpp
     src/Ennemi.cpp
+    src/FusilPrecision.cpp
+    src/Grenade.cpp
     src/Grappin.cpp
     src/Mitraillette.cpp
     src/Projectile.cpp
