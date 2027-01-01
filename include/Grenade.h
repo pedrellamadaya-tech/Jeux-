@@ -1,5 +1,6 @@
 #pragma once
 #include "Arme.h"
+#include "SystemeParticules.h"
 #include <vector>
 class Combattant;
 
@@ -16,6 +17,7 @@ private:
     struct Effet { Vector2 position; float tempsRestant; };
     std::vector<Bombe> bombes_;
     std::vector<Effet> effets_;
+    SystemeParticules particules_;
     float delai_;
     void Exploser(const Vector2& position, CarteDestructible& carte,
                   const std::vector<Combattant*>& combattants);
