@@ -18,6 +18,7 @@ void Grenade::Tirer(Vector2 origine, Vector2 direction) {
 void Grenade::Exploser(const Vector2& p, CarteDestructible& carte,
                        const std::vector<Combattant*>& combattants) {
     constexpr float rayon = 76.0f;
+    particules_.CreerExplosion(p, 42, ORANGE);
     carte.Creuser(static_cast<int>(p.x), static_cast<int>(p.y), static_cast<int>(rayon));
     effets_.push_back({p, 0.28f});
     for (Combattant* cible : combattants) {
@@ -37,6 +38,7 @@ void Grenade::MettreAJour(float dt, CarteDestructible& carte) {
 void Grenade::MettreAJour(float dt, CarteDestructible& carte,
                           const std::vector<Combattant*>& combattants) {
     delai_ = std::max(0.0f, delai_ - dt);
+    particules_.MettreAJour(dt);
     for (Bombe& bombe : bombes_) {
         if (!bombe.active) continue;
         bombe.fusee -= dt;
@@ -82,4 +84,5 @@ void Grenade::Dessiner() const {
         DrawCircleLines(static_cast<int>(effet.position.x), static_cast<int>(effet.position.y),
                         rayon * 0.68f, YELLOW);
     }
+    particules_.Dessiner();
 }
