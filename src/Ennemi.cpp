@@ -83,12 +83,33 @@ void Ennemi::MettreAJour(float dt, const CarteDestructible& carte, Combattant& c
 }
 
 void Ennemi::Dessiner() const {
-    const Color couleur = EstVivant() ? Color{205, 75, 82, 255} : DARKGRAY;
+    const float temps = static_cast<float>(GetTime());
+    const float pulsation = 0.5f + 0.5f * std::sin(temps * 4.0f);
+    const float vie = std::clamp(GetPointsDeVie() / 70.0f, 0.0f, 1.0f);
+    const Color couleur = EstVivant()
+        ? Color{static_cast<unsigned char>(205 + pulsation * 25.0f), 75, 82, 255}
+        : DARKGRAY;
+
+    DrawCircleV(position_, rayon_ + 4.0f,
+                Color{125, 35, 48, static_cast<unsigned char>(55 + pulsation * 55.0f)});
+    for (int i = 2; i >= 1; --i) {
+        const float recul = static_cast<float>(i) * 8.0f;
+        const float ondulation = std::sin(temps * 6.0f - i * 0.9f) * 2.5f;
+        DrawCircleV({position_.x + recul, position_.y + ondulation},
+                    rayon_ - i * 2.0f, Color{150, 52, 62, 255});
+    }
     DrawCircleV(position_, rayon_, couleur);
-    DrawCircleV({position_.x - 4.0f, position_.y - 2.0f}, 2.0f, WHITE);
-    DrawCircleV({position_.x + 4.0f, position_.y - 2.0f}, 2.0f, WHITE);
-    DrawRectangle(static_cast<int>(position_.x - 22), static_cast<int>(position_.y - 25), 44, 5, DARKGRAY);
-    DrawRectangle(static_cast<int>(position_.x - 22), static_cast<int>(position_.y - 25),
-                  static_cast<int>(44.0f * GetPointsDeVie() / 70.0f), 5, RED);
-    for (const Tir& tir : tirs_) DrawCircleV(tir.position, 4.0f, Color{255, 105, 90, 255});
+    DrawCircleV({position_.x - 4.0f, position_.y - 2.0f}, 2.5f, WHITE);
+    DrawCircleV({position_.x + 4.0f, position_.y - 2.0f}, 2.5f, WHITE);
+
+    const int barreX = static_cast<int>(position_.x - 25.0f);
+    const int barreY = static_cast<int>(position_.y - 34.0f);
+    DrawRectangle(barreX, barreY, 50, 7, Color{25, 28, 34, 235});
+    DrawRectangle(barreX + 1, barreY + 1, static_cast<int>(48.0f * vie), 5,
+                  vie > 0.5f ? RED : (vie > 0.25f ? ORANGE : MAROON));
+    DrawRectangleLines(barreX, barreY, 50, 7, Color{235, 220, 220, 220});
+    for (const Tir& tir : tirs_) {
+        DrawCircleV(tir.position, 4.0f, Color{255, 105, 90, 255});
+        DrawCircleV(tir.position, 1.5f, RAYWHITE);
+    }
 }
