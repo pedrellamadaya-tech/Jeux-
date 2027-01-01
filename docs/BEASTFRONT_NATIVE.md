@@ -54,7 +54,7 @@ g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -I"C:\raylib\include" -L"C:\raylib\l
 
 
 ## Intégration continue GitHub Actions
-- Le workflow `.github/workflows/native-cpp.yml` compile la cible C++17 sous Ubuntu 24.04 et Windows avec MinGW-w64 / Raylib.
+- Le workflow `.github/workflows/native-cpp.yml` compile la cible C++17 sous Ubuntu 24.04 et Windows avec MinGW-w64 ; Raylib est récupéré et compilé par CMake FetchContent si aucun package système n'est présent.
 - CMake cherche d'abord une installation Raylib compatible ; si elle est absente, il récupère Raylib 5.5 via FetchContent.
 - Les dépendances système Linux nécessaires à la compilation Raylib sont installées dans le workflow.
 - Le workflow se déclenche sur les push et pull requests de la branche `native-cpp-raylib`, ainsi que manuellement depuis GitHub Actions.
@@ -80,3 +80,5 @@ BEASTFRONT doit devenir un jeu d'action 2D vivant, lisible et soigné, pas une s
 - Le curseur de visée est remplacé en partie par un réticule animé.
 - La caméra applique une secousse brève et amortie lorsqu'un combattant perd des points de vie.
 - Ces effets sont pilotés par le temps et les événements de dégâts ; ils ne remplacent pas les mécaniques de jeu.
+
+- Le package Raylib n'est pas installé depuis pacman sur le runner Windows : CMake utilise le mécanisme FetchContent déjà défini dans le projet pour récupérer Raylib, évitant une dépendance à un nom de paquet indisponible.
