@@ -38,3 +38,20 @@ Le code a été enregistré sur GitHub. Cela ne prouve pas à lui seul que le je
 - Les modifications sont enregistrées et relues depuis GitHub.
 - Le workflow GitHub Actions de vérification de syntaxe existe, mais aucun résultat d'exécution n'est encore retourné pour les commits récents.
 - Le lancement dans un navigateur et le test sur Android restent à effectuer.
+
+
+## Interface de progression — mise à jour 0.4
+- Ajout d'une navigation entre les écrans Troupes, Marché, Forteresse et Évolution.
+- Écran Troupes : présentation des quatre créatures disponibles et de leurs statistiques de combat.
+- Marché local de démonstration : achat de cartes contre des pièces, avec mise à jour du solde affiché.
+- Forteresse : bouton d'amélioration avec coût en pièces et augmentation des points de vie maximum.
+- Production d'énergie : bouton d'amélioration utilisant les cristaux et augmentant le taux de recharge.
+- Évolution : action de démonstration qui renforce les statistiques du Lion solaire.
+- Les écrans de gestion sont adaptés aux petits écrans par une mise en page responsive.
+
+## Limites et validation de la version 0.4
+- Les achats, améliorations et évolutions sont temporaires : aucune sauvegarde persistante n'est encore implémentée.
+- Le marché n'est pas connecté à un serveur et les cartes ne sont pas synchronisées entre appareils.
+- Les interfaces reprennent les grandes fonctions visibles dans les références fournies, avec une présentation et des éléments originaux.
+- Le workflow GitHub Actions de syntaxe est configuré, mais aucun résultat d'exécution n'a été retourné lors de la vérification de ce commit.
+- Test navigateur et test Android encore nécessaires.
