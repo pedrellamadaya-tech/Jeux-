@@ -116,6 +116,8 @@ void Ennemi::Dessiner() const {
                     rayon_ - i * 2.0f, Color{150, 52, 62, 255});
     }
     DrawCircleV(position_, rayon_, couleur);
+    if (EstEnFlash())
+        DrawCircleV(position_, rayon_ + 2.0f, Color{255, 235, 220, 180});
     DrawCircleV({position_.x - 4.0f, position_.y - 2.0f}, 2.5f, WHITE);
     DrawCircleV({position_.x + 4.0f, position_.y - 2.0f}, 2.5f, WHITE);
 
