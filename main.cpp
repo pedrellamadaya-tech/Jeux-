@@ -135,9 +135,15 @@ struct Monde {
 void DessinerHUD(const Monde& monde) {
     DrawRectangle(12, 12, 570, 190, Color{10, 16, 27, 205});
     DrawText("BEASTFRONT | MATCH", 26, 22, 22, RAYWHITE);
+#if defined(PLATFORM_ANDROID)
+    DrawText("JOYSTICK : BOUGER   BOUTON : SAUTER", 26, 54, 16, LIGHTGRAY);
+    DrawText("ZONE DROITE : VISER   TIR / GRAPPIN : MAINTENIR", 26, 78, 16, LIGHTGRAY);
+    DrawText("SELECTION DES ARMES : BANDEAU EN HAUT A DROITE", 26, 102, 15, LIGHTGRAY);
+#else
     DrawText("A/D ou fleches : bouger   ESPACE : sauter", 26, 54, 16, LIGHTGRAY);
     DrawText("CLIC GAUCHE : tirer   CLIC DROIT : grappin", 26, 78, 16, LIGHTGRAY);
     DrawText("1 Bazooka | 2 Mitraillette | 3 Sniper | 4 Grenade", 26, 102, 16, LIGHTGRAY);
+#endif
     const char* arme = monde.armeSelectionnee == 0 ? "BAZOOKA" :
                        monde.armeSelectionnee == 1 ? "MITRAILLETTE" :
                        monde.armeSelectionnee == 2 ? "FUSIL DE PRECISION" : "GRENADE";
