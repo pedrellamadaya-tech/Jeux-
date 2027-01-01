@@ -90,3 +90,10 @@ BEASTFRONT doit devenir un jeu d'action 2D vivant, lisible et soigné, pas une s
 - La classe `Combattant` expose un état de flash temporaire déclenché à chaque dégât reçu.
 - Le joueur et l'ennemi affichent une surbrillance brève à l'impact ; la durée est pilotée par `GetTime()` et ne nécessite pas de boucle de mise à jour supplémentaire.
 - Les dégâts, le recul physique et les barres de vie restent les mécaniques existantes ; ce changement ajoute uniquement un feedback visuel.
+
+
+## NATIVE-015 — Traînées de projectiles
+
+- Les projectiles du bazooka, de la mitraillette, du fusil de précision et les tirs ennemis affichent une traînée orientée selon leur vitesse.
+- Les traînées sont dessinées en temps réel à partir de la position et de la vitesse de chaque projectile ; elles ne sont pas des images statiques.
+- Les collisions, dégâts, vitesses et cadences de tir ne sont pas modifiés par cette amélioration visuelle.
