@@ -7,18 +7,24 @@ package com.raylib.raymob;
 import android.app.NativeActivity;
 import android.os.Bundle;
 import android.view.KeyEvent;
+import android.content.Context;
 
 public class NativeLoader extends NativeActivity {
+    public DisplayManager displayManager;
+    public SoftKeyboard softKeyboard;
     public boolean initCallback = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        displayManager = new DisplayManager(this);
+        softKeyboard = new SoftKeyboard(this);
         System.loadLibrary("beastfront");
     }
 
     @Override
     public boolean onKeyUp(int keyCode, KeyEvent event) {
+        softKeyboard.onKeyUpEvent(event);
         return super.onKeyUp(keyCode, event);
     }
 
