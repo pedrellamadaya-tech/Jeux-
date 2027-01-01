@@ -54,8 +54,20 @@ g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -I"C:\raylib\include" -L"C:\raylib\l
 
 
 ## Intégration continue GitHub Actions
-- Le workflow `.github/workflows/native-cpp.yml` configure et compile la cible C++17 sous Ubuntu 24.04.
+- Le workflow `.github/workflows/native-cpp.yml` compile la cible C++17 sous Ubuntu 24.04 et Windows avec MinGW-w64 / Raylib.
 - CMake cherche d'abord une installation Raylib compatible ; si elle est absente, il récupère Raylib 5.5 via FetchContent.
 - Les dépendances système Linux nécessaires à la compilation Raylib sont installées dans le workflow.
 - Le workflow se déclenche sur les push et pull requests de la branche `native-cpp-raylib`, ainsi que manuellement depuis GitHub Actions.
-- Un build réussi prouve la compilation Linux ; il ne remplace pas les tests graphiques et de gameplay sous Windows.
+- Le job Windows publie l'exécutable `BeastfrontNative.exe` comme artefact GitHub Actions (conservé 7 jours).\n- Un build réussi prouve la compilation, pas le bon rendu graphique ni l'équilibrage du gameplay ; une session réelle sous Windows reste obligatoire.
+
+
+## Direction artistique et critères de qualité
+
+BEASTFRONT doit devenir un jeu d'action 2D vivant, lisible et soigné, pas une scène statique. Les prochaines évolutions visuelles et de gameplay doivent respecter ces critères :
+- Animation continue des vers et des ennemis : locomotion, orientation, recul, dégâts, mort et réactions.
+- Terrain avec relief et identité visuelle, destruction visible et débris/particules réactifs.
+- Combats lisibles : projectiles différenciés, impacts, explosions, effets de dégâts et feedback sonore.
+- Caméra réactive mais stable, avec suivi, anticipation légère et secousse contrôlée lors des explosions.
+- Interface cohérente : transitions, boutons avec états survolé/pressé, barres de vie animées et retours visuels.
+- Les effets doivent accompagner des mécaniques fonctionnelles ; aucun écran décoratif ne doit être présenté comme une fonctionnalité jouable.
+- Priorité à la fluidité et à la lisibilité à 60 FPS, avec limitation du nombre de particules et des calculs coûteux.
