@@ -78,7 +78,15 @@ BEASTFRONT doit devenir un jeu d'action 2D vivant, lisible et soigné, pas une s
 - Le menu anime subtilement les points lumineux et fait respirer le titre.
 - Le HUD affiche des jauges de vie graphiques pour les deux combattants.
 - Le curseur de visée est remplacé en partie par un réticule animé.
+- Lorsqu'un combattant reçoit des dégâts, un flash bref souligne l'impact sans masquer durablement son animation.
 - La caméra applique une secousse brève et amortie lorsqu'un combattant perd des points de vie.
 - Ces effets sont pilotés par le temps et les événements de dégâts ; ils ne remplacent pas les mécaniques de jeu.
 
 - Le package Raylib n'est pas installé depuis pacman sur le runner Windows : CMake utilise le mécanisme FetchContent déjà défini dans le projet pour récupérer Raylib, évitant une dépendance à un nom de paquet indisponible.
+
+
+## NATIVE-014 — Réaction visuelle aux dégâts
+
+- La classe `Combattant` expose un état de flash temporaire déclenché à chaque dégât reçu.
+- Le joueur et l'ennemi affichent une surbrillance brève à l'impact ; la durée est pilotée par `GetTime()` et ne nécessite pas de boucle de mise à jour supplémentaire.
+- Les dégâts, le recul physique et les barres de vie restent les mécaniques existantes ; ce changement ajoute uniquement un feedback visuel.
