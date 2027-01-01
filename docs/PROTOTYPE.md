@@ -55,3 +55,6 @@ Le code a été enregistré sur GitHub. Cela ne prouve pas à lui seul que le je
 - Les interfaces reprennent les grandes fonctions visibles dans les références fournies, avec une présentation et des éléments originaux.
 - Le workflow GitHub Actions de syntaxe est configuré, mais aucun résultat d'exécution n'a été retourné lors de la vérification de ce commit.
 - Test navigateur et test Android encore nécessaires.
+
+- Écran de victoire/défaite ajouté avec éliminations, pourcentage de vie restante, récompense de pièces et commandes de continuation/stage suivant.
+- La récompense de victoire est ajoutée une seule fois par combat. La progression du numéro de stage est visuelle et ne constitue pas encore une campagne complète.
