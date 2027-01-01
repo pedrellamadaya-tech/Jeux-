@@ -69,7 +69,7 @@ function nearestEnemy(u){
 function simulate(dt){
   for(const u of units){
     const t=TYPES[u.type],dir=u.side==="ally"?1:-1;
-    u.phase+=dt*5;u.walk+=dt*(u.attack>0?2:8);u.cooldown-=dt;u.dustTimer-=dt;
+    u.phase+=dt*5;u.walk+=dt*(u.attack>0?2:8);u.cooldown-=dt;u.dustTimer-=dt;u.dustTimer-=dt;
     u.attack=Math.max(0,u.attack-dt);u.hit=Math.max(0,u.hit-dt);u.flash=Math.max(0,u.flash-dt);u.knock=Math.max(0,u.knock-dt);
     if(u.knock>0){u.x+=-dir*38*dt;continue;}
     const enemy=nearestEnemy(u);u.target=enemy?enemy.id:null;
@@ -82,6 +82,7 @@ function simulate(dt){
     const distance=Math.hypot(dx,dy);
     if(distance>targetRange){
       const len=Math.max(1,distance);u.x+=(dx/len)*t.speed*dt;u.depth=clamp(u.depth+(dy/len)*dt*.55,.31,.89);
+      if(u.dustTimer<=0){effects.push({x:u.x-dir*9,y:depthY(u.depth)+8,life:.34,max:.34,color:"#e7c18a",kind:"dust"});u.dustTimer=.13;}
     }else if(u.cooldown<=0){
       u.attack=.32;u.cooldown=t.rate;
       if(isFort){
@@ -103,6 +104,7 @@ function simulate(dt){
     else{p.x+=dx/d*p.speed*dt;p.y+=dy/d*p.speed*dt;p.life-=dt;}
   }
   projectiles=projectiles.filter(p=>p.life>0);
+  for(const u of units){if(u.hp<=0&&!u.dead){u.dead=true;effects.push({x:u.x,y:depthY(u.depth)-8,life:.5,max:.5,color:TYPES[u.type].color,kind:"death"});}}
   units=units.filter(u=>u.hp>0&&u.x>W*.025&&u.x<W*.975);
   for(const e of effects)e.life-=dt;effects=effects.filter(e=>e.life>0);
 }
@@ -133,8 +135,10 @@ function draw(){
   for(const p of projectiles){ctx.save();ctx.shadowBlur=14;ctx.shadowColor=p.color;ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,5,0,Math.PI*2);ctx.fill();ctx.restore();}
   for(const e of effects){
     const k=1-e.life/e.max;ctx.save();ctx.globalAlpha=clamp(e.life/e.max,0,1);
-    ctx.strokeStyle=e.color;ctx.lineWidth=3;ctx.beginPath();ctx.arc(e.x,e.y,5+k*19,0,Math.PI*2);ctx.stroke();
-    ctx.fillStyle=e.color;ctx.beginPath();ctx.arc(e.x,e.y,3+k*5,0,Math.PI*2);ctx.fill();ctx.restore();
+    if(e.kind==="dust"){ctx.fillStyle=e.color;ctx.beginPath();ctx.ellipse(e.x,e.y,3+k*9,2+k*4,0,0,Math.PI*2);ctx.fill();}
+    else if(e.kind==="death"){ctx.strokeStyle=e.color;ctx.lineWidth=3;ctx.beginPath();ctx.arc(e.x,e.y,5+k*24,0,Math.PI*2);ctx.stroke();}
+    else{ctx.strokeStyle=e.color;ctx.lineWidth=3;ctx.beginPath();ctx.arc(e.x,e.y,5+k*19,0,Math.PI*2);ctx.stroke();ctx.fillStyle=e.color;ctx.beginPath();ctx.arc(e.x,e.y,3+k*5,0,Math.PI*2);ctx.fill();}
+    ctx.restore();
   }
   if(paused){ctx.fillStyle="#120c0acc";ctx.fillRect(0,0,W,H);ctx.fillStyle="#fff0d1";ctx.font="bold 24px system-ui";ctx.textAlign="center";ctx.fillText("PAUSE",W/2,H/2);}
 }
