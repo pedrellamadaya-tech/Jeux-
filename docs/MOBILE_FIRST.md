@@ -63,6 +63,7 @@ Livrer une application Android installable (APK) en mode paysage, jouable sur é
 - Menus et boutons de fin de partie reconnaissent les contacts tactiles.
 - Le HUD Android affiche maintenant des consignes tactiles. Les dimensions et zones tactiles sont actuellement définies pour la scène logique 1280×720 ; adaptation à différentes tailles d'écran et validation sur appareil restent à faire.
 - Une première exécution Android CI a révélé que `setup-android@v3` demandait l'ancien paquet SDK `tools`, désormais retiré. Le workflow demande maintenant explicitement `platform-tools` seulement ; le nouveau run doit confirmer la correction.
+- Le téléchargement de `raymob` est épinglé sur un commit précis et utilise un clone non superficiel afin de garantir que le commit épinglé soit disponible.
 - Compilation CI et essai sur téléphone non confirmés.
 
 ## État honnête au démarrage
