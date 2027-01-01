@@ -26,6 +26,10 @@ void Grappin::Accrocher(
         const int x = static_cast<int>(std::round(point.x));
         const int y = static_cast<int>(std::round(point.y));
 
+        if (x < 0 || x >= carte.GetLargeur() ||
+            y < 0 || y >= carte.GetHauteur()) {
+            return;
+        }
         if (!carte.EstSolide(x, y)) continue;
 
         ancrage_ = point;
