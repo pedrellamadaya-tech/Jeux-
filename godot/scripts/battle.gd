@@ -114,7 +114,13 @@ func _input(event: InputEvent) -> void:
 
 func _try_deploy(screen_pos: Vector2) -> void:
 	var p := get_viewport().get_canvas_transform().affine_inverse() * screen_pos
-	if p.y < 555.0:
+	if p.y >= 594.0 and p.y <= 700.0:
+		var card_index := int(floor((p.x - 28.0) / 150.0))
+		if card_index >= 0 and card_index < CREATURES.size() and p.x >= 28.0 + card_index * 150.0:
+			selected_creature = card_index
+			message = str(CREATURES[selected_creature].name) + " SELECTIONNE"
+			return
+	if p.y >= 555.0:
 		return
 	var data: Dictionary = CREATURES[selected_creature]
 	if energy < float(data.cost):
@@ -222,8 +228,8 @@ func _draw_hud() -> void:
 	_draw_bar(Vector2(210,568), 180, 10, energy/100.0, GOLD)
 	for i in range(4):
 		var rect := Rect2(28+i*150, 594, 132, 104)
-		draw_rect(rect, Color("#47352d") if selected_creature != i else Color("#755334"), true, 9)
-		draw_rect(rect, GOLD if selected_creature == i else Color("#8d7156"), false, 2, true, 9)
+		draw_rect(rect, Color("#47352d") if selected_creature != i else Color("#755334"), true)
+		draw_rect(rect, GOLD if selected_creature == i else Color("#8d7156"), false, 2.0, true)
 		var data: Dictionary = CREATURES[i]
 		draw_circle(Vector2(rect.position.x+30,rect.position.y+38), 16, data.color)
 		draw_string(ThemeDB.fallback_font, Vector2(rect.position.x+55,rect.position.y+34), str(data.name), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color.WHITE)
@@ -236,10 +242,6 @@ func _draw_bar(pos: Vector2, width: float, height: float, ratio: float, fill: Co
 	draw_rect(Rect2(pos, Vector2(width*clampf(ratio,0.0,1.0),height)), fill, true, height*0.45)
 
 func draw_ellipse(center: Vector2, radius: Vector2, color: Color) -> void:
-	draw_set_transform(center)
-	draw_circle(Vector2.ZERO, 1.0, color)
-	draw_set_transform(Vector2.ZERO)
-	draw_set_transform(Vector2.ZERO)
 	draw_colored_polygon(_ellipse_points(center, radius), color)
 
 func _ellipse_points(center: Vector2, radius: Vector2) -> PackedVector2Array:
