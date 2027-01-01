@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101827">
+  <title>Creature Strategy — Prototype</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div><span class="eyebrow">PROTO 01 · COMBAT</span><h1>Creature <em>Strategy</em></h1></div>
+      <div class="status"><span class="dot"></span> Bataille locale</div>
+    </header>
+    <section class="arena-wrap" aria-label="Arène de combat">
+      <div class="hud">
+        <div class="fort-label enemy"><span>FORTERESSE ADVERSE</span><strong id="enemyHp">100</strong></div>
+        <div class="match-state" id="matchState">DÉFENDS TON ROYAUME</div>
+        <div class="fort-label player"><span>TA FORTERESSE</span><strong id="playerHp">100</strong></div>
+      </div>
+      <canvas id="arena" aria-label="Champ de bataille"></canvas>
+      <div class="arena-foot"><span>ENNEMI</span><span>3 VOIES DE COMBAT</span><span>ALLIÉ</span></div>
+    </section>
+    <section class="controls">
+      <div class="resource-row"><div><span class="resource-name">ÉNERGIE</span><strong id="energy">5</strong><span class="muted"> / 10</span></div><div class="energy-track"><span id="energyBar"></span></div></div>
+      <div class="unit-grid">
+        <button class="unit-card selected" data-unit="lion"><span class="unit-art lion">♌</span><span class="unit-info"><b>Lion solaire</b><small>Tank · Coût 3</small></span><span class="cost">3</span></button>
+        <button class="unit-card" data-unit="tiger"><span class="unit-art tiger">🐅</span><span class="unit-info"><b>Tigre foudre</b><small>Rapide · Coût 4</small></span><span class="cost">4</span></button>
+        <button class="unit-card" data-unit="serpent"><span class="unit-art serpent">🐍</span><span class="unit-info"><b>Vipère d'ambre</b><small>Distance · Coût 2</small></span><span class="cost">2</span></button>
+      </div>
+      <div class="action-row"><span id="hint">Choisis une créature, puis touche une voie.</span><button id="restart" class="restart">Recommencer ↻</button></div>
+    </section>
+    <footer>Prototype expérimental · Créatures et univers originaux · Version 0.1</footer>
+  </main>
+  <script type="module" src="./src/game.js"></script>
+</body>
+</html>
