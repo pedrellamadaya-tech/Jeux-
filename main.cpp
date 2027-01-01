@@ -8,17 +8,20 @@
 #include "Grenade.h"
 #include "Mitraillette.h"
 #include "Ver.h"
+#include <algorithm>
 #include <exception>
 #include <vector>
 
 int main() {
     constexpr int LARGEUR = 1280;
     constexpr int HAUTEUR = 720;
+    constexpr int LARGEUR_CARTE = 2560;
+    constexpr int HAUTEUR_CARTE = 1440;
     InitWindow(LARGEUR, HAUTEUR, "BEASTFRONT - Native C++");
     SetTargetFPS(60);
 
     try {
-        CarteDestructible carte(LARGEUR, HAUTEUR);
+        CarteDestructible carte(LARGEUR_CARTE, HAUTEUR_CARTE);
         Ver joueur({180.0f, 180.0f});
         Ennemi ennemi({920.0f, 180.0f});
         Bazooka bazooka;
@@ -27,11 +30,22 @@ int main() {
         Grenade grenade;
         Grappin grappin;
         int armeSelectionnee = 0;
+        Camera2D camera{};
+        camera.offset = {LARGEUR * 0.5f, HAUTEUR * 0.5f};
+        camera.target = joueur.GetPosition();
+        camera.rotation = 0.0f;
+        camera.zoom = 1.0f;
 
         while (!WindowShouldClose()) {
             const float dt = GetFrameTime();
+            camera.target = joueur.GetPosition();
+            camera.target.x = std::clamp(camera.target.x, LARGEUR * 0.5f,
+                                         LARGEUR_CARTE - LARGEUR * 0.5f);
+            camera.target.y = std::clamp(camera.target.y, HAUTEUR * 0.5f,
+                                         HAUTEUR_CARTE - HAUTEUR * 0.5f);
+
+            joueur.MettreAJour(dt, carte, camera);
             grappin.MettreAJour(dt, joueur, carte);
-            joueur.MettreAJour(dt, carte);
             ennemi.MettreAJour(dt, carte, joueur);
 
             if (IsKeyPressed(KEY_ONE)) armeSelectionnee = 0;
@@ -53,6 +67,7 @@ int main() {
 
             BeginDrawing();
             ClearBackground(Color{18, 24, 38, 255});
+            BeginMode2D(camera);
             carte.Dessiner();
             grappin.Dessiner(joueur.GetPosition());
             bazooka.Dessiner();
@@ -61,6 +76,8 @@ int main() {
             grenade.Dessiner();
             ennemi.Dessiner();
             joueur.Dessiner();
+            EndMode2D();
+
             DrawText("BEASTFRONT | NATIVE C++17", 20, 18, 24, RAYWHITE);
             DrawText("A/D ou fleches : deplacement", 20, 54, 17, LIGHTGRAY);
             DrawText("ESPACE : sauter", 20, 78, 17, LIGHTGRAY);
