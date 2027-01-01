@@ -25,7 +25,7 @@ bool Bouton(const char* texte, Rectangle zone, Vector2 souris, bool clique) {
     const bool survole = CheckCollisionPointRec(souris, zone);
     DrawRectangleRounded(zone, 0.22f, 8, survole ? Color{65, 125, 170, 255}
                                                   : Color{37, 67, 91, 255});
-    DrawRectangleRoundedLines(zone, 0.22f, 8, 2.0f, Color{112, 183, 215, 255});
+    DrawRectangleLinesEx(zone, 2.0f, Color{112, 183, 215, 255});
     const int taille = 25;
     DrawText(texte,
              static_cast<int>(zone.x + (zone.width - MeasureText(texte, taille)) * 0.5f),
@@ -43,8 +43,8 @@ void DessinerFondMenu() {
     }
     DrawRectangleGradientV(0, 440, LARGEUR, 280,
                            Color{23, 45, 59, 0}, Color{23, 45, 59, 255});
-    DrawText("BEASTFRONT", 0, 145, 76, RAYWHITE);
-    DrawText("COMBAT. SURVIS. DOMINE.", 0, 235, 27, Color{112, 201, 224, 255});
+    DrawText("BEASTFRONT", (LARGEUR - MeasureText("BEASTFRONT", 76)) / 2, 145, 76, RAYWHITE);
+    DrawText("COMBAT. SURVIS. DOMINE.", (LARGEUR - MeasureText("COMBAT. SURVIS. DOMINE.", 27)) / 2, 235, 27, Color{112, 201, 224, 255});
 }
 
 struct Monde {
@@ -168,13 +168,13 @@ int main() {
             BeginDrawing();
             if (etat == EtatJeu::Menu) {
                 DessinerFondMenu();
-                DrawText("Un champ de bataille. Un seul survivant.", 0, 315, 20, LIGHTGRAY);
+                DrawText("Un champ de bataille. Un seul survivant.", (LARGEUR - MeasureText("Un champ de bataille. Un seul survivant.", 20)) / 2, 315, 20, LIGHTGRAY);
                 if (Bouton("JOUER", {440, 390, 400, 68}, souris, clique) ||
                     IsKeyPressed(KEY_ENTER)) {
                     monde = std::make_unique<Monde>();
                     etat = EtatJeu::Partie;
                 }
-                DrawText("C++17  |  RAYLIB  |  TERRAIN DESTRUCTIBLE", 0, 650, 17, GRAY);
+                DrawText("C++17  |  RAYLIB  |  TERRAIN DESTRUCTIBLE", (LARGEUR - MeasureText("C++17  |  RAYLIB  |  TERRAIN DESTRUCTIBLE", 17)) / 2, 650, 17, GRAY);
             } else if (monde) {
                 DessinerPartie(*monde, camera);
                 if (etat == EtatJeu::Pause) {
