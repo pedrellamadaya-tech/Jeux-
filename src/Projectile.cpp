@@ -1,4 +1,5 @@
-#include "Projectile.h"\n#include <cmath>
+#include "Projectile.h"
+#include <cmath>
 
 Projectile::Projectile(Vector2 p, Vector2 v)
     : position_(p), vitesse_(v), actif_(true) {}
