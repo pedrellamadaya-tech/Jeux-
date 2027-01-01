@@ -9,13 +9,13 @@
 </head>
 <body>
 <main class="game-shell">
-  <header class="brand"><div><span class="kicker">PROTOTYPE DE COMBAT · 0.3</span><h1>BEAST<span>FRONT</span></h1></div><div class="live"><i></i> BATAILLE LOCALE</div></header>
+  <header class="brand"><div><span class="kicker">BATAILLE ANIMÉE · 0.4</span><h1>BEAST<span>FRONT</span></h1></div><div class="live"><i></i> BATAILLE LOCALE</div></header>
   <section class="battle-frame" aria-label="Champ de bataille">
     <canvas id="battle" aria-label="Champ de bataille désertique avec deux forteresses et des créatures"></canvas>
     <div class="top-hud">
-      <div class="base-status ally"><span class="crest">✦</span><div><small>FORTERESSE ALLIÉE</small><b id="allyHp">15000 / 15000</b><span class="hp"><i id="allyBar"></i></span></div></div>
+      <div class="base-status ally"><span class="crest">✦</span><div><small>FORTERESSE ALLIÉE</small><b id="allyHp">3000 / 3000</b><span class="hp"><i id="allyBar"></i></span></div></div>
       <div class="radar"><div class="radar-line"></div><i class="dot a"></i><i class="dot b"></i><i class="dot c"></i><i class="dot d"></i><i class="dot e"></i><i class="dot f"></i></div>
-      <div class="base-status foe"><div><small>FORTERESSE ADVERSE</small><b id="foeHp">13000 / 13000</b><span class="hp"><i id="foeBar"></i></span></div><span class="crest">✦</span></div>
+      <div class="base-status foe"><div><small>FORTERESSE ADVERSE</small><b id="foeHp">3000 / 3000</b><span class="hp"><i id="foeBar"></i></span></div><span class="crest">✦</span></div>
     </div>
     <button id="pause" class="pause" aria-label="Mettre en pause">Ⅱ</button>
     <div class="battle-message" id="message">CHOISIS UNE CRÉATURE</div>
@@ -44,7 +44,7 @@
     <div class="screen-panel" data-panel="evolve" hidden><h2>ÉVOLUTION DES CRÉATURES</h2><p>Combine trois cartes identiques pour renforcer une créature.</p><div class="evolve-box"><span class="big-beast">♌ + ♌ + ♌</span><h3>Lion solaire · évolution niveau 2</h3><p>Attaque et points de vie améliorés dans cette démonstration.</p><button id="evolveLion">ÉVOLUER · 3 CARTES</button></div></div>
   </section>
   <div class="instructions"><span id="hint">Sélectionne une carte, puis touche une zone du terrain pour invoquer.</span><button id="restart">RECOMMENCER ↻</button></div>
-  <footer>Univers et créatures originaux · Prototype animé 0.3 · Combat local non connecté</footer>
+  <footer>Univers et créatures originaux · Bataille animée 0.4 · Combat local non connecté</footer>
 </main>
 <script type="module" src="./src/game.js"></script>
 </body></html>
