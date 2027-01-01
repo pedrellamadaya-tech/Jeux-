@@ -13,6 +13,7 @@ add_executable(BeastfrontNative
     src/Combattant.cpp
     src/Ennemi.cpp
     src/Grappin.cpp
+    src/Mitraillette.cpp
     src/Projectile.cpp
     src/Ver.cpp
 )
