@@ -1,4 +1,4 @@
-# Prototype de combat 0.3 — mouvement et combat dynamique
+# Prototype de combat 0.3 — créatures animées et combat dynamique
 
 ## Référence
 Champ de bataille ouvert inspiré de la composition générale de la capture de référence : terrain désertique vu de côté, forteresses opposées, combattants à différentes profondeurs, mini-carte et cartes d'invocation. Tous les graphismes restent originaux et provisoires.
@@ -25,3 +25,16 @@ Champ de bataille ouvert inspiré de la composition générale de la capture de 
 
 ## Vérification
 Le code a été enregistré sur GitHub. Cela ne prouve pas à lui seul que le jeu s'exécute sans défaut dans le navigateur. Étape de validation requise : ouvrir le jeu, vérifier le déplacement des deux camps, les attaques, les projectiles, la mort des unités, l'invocation tactile, la pause et le redémarrage sur ordinateur puis Android.
+
+
+## Animation des créatures — mise à jour 0.3
+- Animation alternée des quatre membres des créatures terrestres pendant la marche.
+- Balancement vertical du corps et attaque avec impulsion plus visible.
+- Battement des ailes de la wyverne amplifié.
+- Ondulation du corps de la vipère et effets de poussière conservés.
+- Correction d'un caractère de nouvelle ligne littéral qui empêchait l'analyse JavaScript dans la fonction de dessin, et suppression du double décrément du minuteur de poussière.
+
+## État des tests
+- Les modifications sont enregistrées et relues depuis GitHub.
+- Le workflow GitHub Actions de vérification de syntaxe existe, mais aucun résultat d'exécution n'est encore retourné pour les commits récents.
+- Le lancement dans un navigateur et le test sur Android restent à effectuer.
