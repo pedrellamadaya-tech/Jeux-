@@ -189,4 +189,30 @@ canvas.addEventListener("pointerdown",e=>{
 });
 ui.pause.addEventListener("click",()=>{paused=!paused;ui.pause.textContent=paused?"▶":"Ⅱ";ui.message.textContent=paused?"BATAILLE EN PAUSE":"COMBAT EN COURS";});
 $("#restart").addEventListener("click",reset);window.addEventListener("resize",resize);
-resize();reset();
+
+let coins=1000,crystals=2,fortLevel=1,energyLevel=1,lionCards=3;
+document.querySelectorAll("[data-screen]").forEach(button=>button.addEventListener("click",()=>{
+  const name=button.dataset.screen;
+  document.querySelectorAll("[data-screen]").forEach(b=>b.classList.toggle("active",b===button));
+  document.querySelectorAll("[data-panel]").forEach(panel=>{panel.hidden=panel.dataset.panel!==name;panel.classList.toggle("active",!panel.hidden);});
+}));
+document.querySelectorAll("[data-buy]").forEach(button=>button.addEventListener("click",()=>{
+  const price=Number(button.dataset.buy);
+  if(coins<price){$("#marketStatus").textContent="Pas assez de pièces pour cet achat.";return;}
+  coins-=price;$("#coins").textContent=coins;button.textContent="ACHETÉ";button.disabled=true;
+  $("#marketStatus").textContent="Carte ajoutée à ta collection de démonstration. Solde : "+coins+" pièces.";
+}));
+$("#upgradeFort").addEventListener("click",()=>{
+  if(coins<1000){$("#upgradeStatus").textContent="Il faut 1 000 pièces pour améliorer la forteresse.";return;}
+  coins-=1000;fortLevel++;allyHp+=2000;$("#upgradeStatus").textContent="Forteresse améliorée au niveau "+fortLevel+". (Test local)";updateHud();
+});
+$("#upgradeEnergy").addEventListener("click",()=>{
+  if(crystals<10){$("#upgradeStatus").textContent="Il faut 10 cristaux. Solde actuel : "+crystals+".";return;}
+  crystals-=10;energyLevel++;$("#upgradeStatus").textContent="Production d’énergie améliorée au niveau "+energyLevel+".";
+});
+$("#evolveLion").addEventListener("click",()=>{
+  if(lionCards<3){$("#evolveLion").textContent="CARTES INSUFFISANTES";return;}
+  lionCards-=3;TYPES.lion.damage+=8;TYPES.lion.hp+=45;$("#evolveLion").textContent="LION ÉVOLUÉ · ATTAQUE +8";
+  $("#evolveLion").disabled=true;
+});
+\nresize();reset();
