@@ -1,0 +1,15 @@
+# Native CMake builds
+/build/
+/cmake-build-*/
+
+# Android / Gradle
+/android/.gradle/
+/android/.idea/
+/android/local.properties
+/android/.cxx/
+/android/app/build/
+
+# IDE and operating system
+.vscode/
+.DS_Store
+Thumbs.db
