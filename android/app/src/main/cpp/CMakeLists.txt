@@ -28,6 +28,7 @@ FetchContent_Declare(
     raymob_source
     GIT_REPOSITORY https://github.com/Bigfoot71/raymob.git
     GIT_TAG 6ff85822872391f399c80771981d8ce25e0a4cfd
+    GIT_SHALLOW FALSE
 )
 FetchContent_GetProperties(raymob_source)
 if(NOT raymob_source_POPULATED)
