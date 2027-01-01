@@ -128,6 +128,12 @@ void Ennemi::Dessiner() const {
                   vie > 0.5f ? RED : (vie > 0.25f ? ORANGE : MAROON));
     DrawRectangleLines(barreX, barreY, 50, 7, Color{235, 220, 220, 220});
     for (const Tir& tir : tirs_) {
+        const float longueur = std::sqrt(tir.vitesse.x * tir.vitesse.x + tir.vitesse.y * tir.vitesse.y);
+        if (longueur > 0.001f) {
+            const Vector2 arriere{tir.position.x - tir.vitesse.x / longueur * 13.0f,
+                                  tir.position.y - tir.vitesse.y / longueur * 13.0f};
+            DrawLineEx(arriere, tir.position, 2.5f, Color{255, 75, 70, 150});
+        }
         DrawCircleV(tir.position, 4.0f, Color{255, 105, 90, 255});
         DrawCircleV(tir.position, 1.5f, RAYWHITE);
     }
