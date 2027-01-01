@@ -112,3 +112,10 @@ BEASTFRONT doit devenir un jeu d'action 2D vivant, lisible et soigné, pas une s
 - Dégradé profond, reliefs rocheux lointains, lueurs et cristaux animés par le temps.
 - Les positions décoratives sont déterministes ; seuls les niveaux lumineux pulsent, sans aléatoire coûteux à chaque image.
 - Le décor ne modifie ni les collisions, ni la texture destructible, ni les règles de combat.
+
+
+## NATIVE-018 — Package Windows portable
+
+- Le workflow Windows prépare désormais un dossier `dist/` contenant `BeastfrontNative.exe` et les bibliothèques d'exécution MinGW nécessaires (`libgcc_s_seh-1.dll`, `libstdc++-6.dll`, `libwinpthread-1.dll`).
+- L'artefact `Beastfront-Windows-x64` doit contenir l'exécutable et ces DLL côte à côte afin d'éviter les erreurs de démarrage dues aux runtimes MinGW absents.
+- La validation réelle de l'ouverture de la fenêtre et du gameplay reste à effectuer sur un PC Windows.
