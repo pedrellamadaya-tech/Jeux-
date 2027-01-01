@@ -29,9 +29,9 @@ func _build_animation_player() -> void:
 	var frames := SpriteFrames.new()
 	frames.remove_animation(&"default")
 	_add_row_animation(frames, texture, &"idle", 0, 4, 5.0)
-	_add_row_animation(frames, texture, &"walk", 1, 4, 10.0)
-	_add_row_animation(frames, texture, &"run", 2, 4, 13.0)
-	_add_row_animation(frames, texture, &"attack", 3, 4, 12.0)
+	_add_row_animation(frames, texture, &"walk", 1, 4, 8.0)
+	_add_row_animation(frames, texture, &"run", 1, 4, 14.0)
+	_add_row_animation(frames, texture, &"attack", 2, 4, 12.0)
 	frames.set_animation_loop(&"attack", false)
 	sprite.sprite_frames = frames
 	sprite.play(state)
