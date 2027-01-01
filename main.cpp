@@ -39,7 +39,7 @@ int main() {
                 else mitraillette.Tirer(joueur.GetPosition(), joueur.GetDirectionVisee());
             }
             bazooka.MettreAJour(dt, carte, combattants);
-            mitraillette.MettreAJour(dt, carte, combattants);
+            mitraillette.MettreAJour(dt, carte, {&ennemi});
 
             BeginDrawing();
             ClearBackground(Color{18, 24, 38, 255});
