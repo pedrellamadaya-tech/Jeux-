@@ -68,7 +68,13 @@ void Ver::MettreAJour(float dt, const CarteDestructible& carte) {
     if (IsKeyDown(KEY_A) || IsKeyDown(KEY_LEFT)) direction -= 1.0f;
     if (IsKeyDown(KEY_D) || IsKeyDown(KEY_RIGHT)) direction += 1.0f;
 
-    vitesse_.x = direction * vitesseDeplacement_ + impulsionExterne_.x;
+    const float friction = auSol_ ? 0.72f : 0.985f;
+    if (direction != 0.0f) {
+        vitesse_.x = direction * vitesseDeplacement_;
+    } else {
+        vitesse_.x *= std::pow(friction, dt * 60.0f);
+    }
+    vitesse_.x += impulsionExterne_.x;
     vitesse_.y += impulsionExterne_.y;
     impulsionExterne_ = {0.0f, 0.0f};
 
