@@ -21,10 +21,26 @@ constexpr int HAUTEUR = 720;
 constexpr int LARGEUR_CARTE = 2560;
 constexpr int HAUTEUR_CARTE = 1440;
 
-enum class EtatJeu { Menu, Partie, Pause, Victoire, Defaite };
+struct CommandesTactiles {
+    float direction = 0.0f;
+    bool sauter = false;
+    bool tirer = false;
+    bool grappin = false;
+    bool viseeActive = false;
+    Vector2 viseeEcran{0.0f, 0.0f};
+};
+
+bool ToucheDansRectangle(Rectangle zone) {
+    const int nombre = GetTouchPointCount();
+    for (int i = 0; i < nombre; ++i) {
+        if (CheckCollisionPointRec(GetTouchPosition(i), zone)) return true;
+    }
+    return false;
+}
 
 bool Bouton(const char* texte, Rectangle zone, Vector2 souris, bool clique) {
-    const bool survole = CheckCollisionPointRec(souris, zone);
+    const bool tactile = ToucheDansRectangle(zone);
+    const bool survole = CheckCollisionPointRec(souris, zone) || tactile;
     DrawRectangleRounded(zone, 0.22f, 8, survole ? Color{65, 125, 170, 255}
                                                   : Color{37, 67, 91, 255});
     DrawRectangleLinesEx(zone, 2.0f, Color{112, 183, 215, 255});
@@ -36,22 +52,58 @@ bool Bouton(const char* texte, Rectangle zone, Vector2 souris, bool clique) {
     return survole && clique;
 }
 
-void DessinerFondMenu() {
-    const float temps = static_cast<float>(GetTime());
-    ClearBackground(Color{12, 20, 34, 255});
-    for (int i = 0; i < 18; ++i) {
-        const int x = (i * 173 + 40 + static_cast<int>(std::sin(temps * 0.35f + i) * 22.0f) + LARGEUR) % LARGEUR;
-        const int y = (i * 97 + 30 + static_cast<int>(std::cos(temps * 0.25f + i * 0.7f) * 14.0f) + HAUTEUR) % HAUTEUR;
-        const float pulsation = 0.65f + 0.35f * std::sin(temps * 2.0f + i);
-        DrawCircle(x, y, (2.0f + static_cast<float>(i % 3)) * pulsation,
-                   Color{66, 150, 190, 130});
+CommandesTactiles LireCommandesTactiles() {
+    CommandesTactiles commandes;
+    const Vector2 centreJoystick{112.0f, 590.0f};
+    constexpr float rayonJoystick = 82.0f;
+    const Rectangle zoneJoystick{20.0f, 485.0f, 190.0f, 205.0f};
+    const Rectangle zoneTir{1080.0f, 455.0f, 175.0f, 115.0f};
+    const Rectangle zoneGrappin{925.0f, 590.0f, 135.0f, 105.0f};
+    const Rectangle zoneSaut{1090.0f, 590.0f, 165.0f, 105.0f};
+    const Rectangle zoneArmes{790.0f, 18.0f, 470.0f, 58.0f};
+
+    for (int i = 0; i < GetTouchPointCount(); ++i) {
+        const Vector2 point = GetTouchPosition(i);
+        if (CheckCollisionPointRec(point, zoneJoystick)) {
+            const float dx = point.x - centreJoystick.x;
+            commandes.direction = std::clamp(dx / rayonJoystick, -1.0f, 1.0f);
+        } else if (CheckCollisionPointRec(point, zoneTir)) {
+            commandes.tirer = true;
+        } else if (CheckCollisionPointRec(point, zoneGrappin)) {
+            commandes.grappin = true;
+        } else if (CheckCollisionPointRec(point, zoneSaut)) {
+            commandes.sauter = true;
+        } else if (point.x > 610.0f && point.y > 85.0f &&
+                   !CheckCollisionPointRec(point, zoneArmes)) {
+            commandes.viseeActive = true;
+            commandes.viseeEcran = point;
+        }
     }
-    DrawRectangleGradientV(0, 440, LARGEUR, 280,
-                           Color{23, 45, 59, 0}, Color{23, 45, 59, 255});
-    const float titrePulse = 1.0f + 0.025f * std::sin(temps * 2.0f);
-    const int tailleTitre = static_cast<int>(76.0f * titrePulse);
-    DrawText("BEASTFRONT", (LARGEUR - MeasureText("BEASTFRONT", tailleTitre)) / 2, 145, tailleTitre, RAYWHITE);
-    DrawText("COMBAT. SURVIS. DOMINE.", (LARGEUR - MeasureText("COMBAT. SURVIS. DOMINE.", 27)) / 2, 235, 27, Color{112, 201, 224, 255});
+    return commandes;
+}
+
+void DessinerCommandesTactiles(const CommandesTactiles& commandes) {
+    const Vector2 centre{112.0f, 590.0f};
+    DrawCircleV(centre, 82.0f, Color{12, 22, 34, 115});
+    DrawCircleLines(static_cast<int>(centre.x), static_cast<int>(centre.y),
+                    82.0f, Color{160, 205, 220, 145});
+    DrawCircleV({centre.x + commandes.direction * 48.0f, centre.y},
+                29.0f, Color{110, 175, 205, 190});
+    DrawText("DEPLACER", 58, 681, 13, Color{205, 220, 230, 190});
+
+    const Rectangle tir{1080.0f, 455.0f, 175.0f, 115.0f};
+    const Rectangle grappin{925.0f, 590.0f, 135.0f, 105.0f};
+    const Rectangle saut{1090.0f, 590.0f, 165.0f, 105.0f};
+    auto dessinerBouton = [](Rectangle r, const char* label, bool actif, Color base) {
+        DrawRectangleRounded(r, 0.3f, 8, actif ? Color{105, 175, 205, 220} : base);
+        DrawRectangleRoundedLines(r, 0.3f, 8, Color{205, 230, 240, 200});
+        const int taille = 20;
+        DrawText(label, static_cast<int>(r.x + (r.width - MeasureText(label, taille)) * 0.5f),
+                 static_cast<int>(r.y + (r.height - taille) * 0.5f), taille, RAYWHITE);
+    };
+    dessinerBouton(tir, "TIR", commandes.tirer, Color{145, 65, 55, 185});
+    dessinerBouton(grappin, "GRAPPIN", commandes.grappin, Color{55, 100, 145, 185});
+    dessinerBouton(saut, "SAUT", commandes.sauter, Color{65, 125, 85, 185});
 }
 
 struct Monde {
@@ -104,24 +156,46 @@ void DessinerHUD(const Monde& monde) {
     DrawText("ECHAP : pause", LARGEUR - 170, 20, 17, RAYWHITE);
 }
 
-void MettreAJourPartie(Monde& monde, float dt, Camera2D& camera) {
+void DessinerSelecteurArmes(const Monde& monde) {
+    const char* noms[4] = {"1 BAZ", "2 MIT", "3 SNI", "4 GRE"};
+    for (int i = 0; i < 4; ++i) {
+        const Rectangle r{790.0f + i * 118.0f, 18.0f, 108.0f, 58.0f};
+        const Color fond = monde.armeSelectionnee == i
+            ? Color{145, 111, 42, 230} : Color{12, 22, 34, 190};
+        DrawRectangleRounded(r, 0.2f, 6, fond);
+        DrawRectangleRoundedLines(r, 0.2f, 6, Color{180, 205, 220, 190});
+        DrawText(noms[i], static_cast<int>(r.x + 12), static_cast<int>(r.y + 20),
+                 17, RAYWHITE);
+    }
+}
+
+void MettreAJourPartie(Monde& monde, float dt, Camera2D& camera,
+                       const CommandesTactiles& tactile) {
     camera.target = monde.joueur->GetPosition();
     camera.target.x = std::clamp(camera.target.x, LARGEUR * 0.5f,
                                  LARGEUR_CARTE - LARGEUR * 0.5f);
     camera.target.y = std::clamp(camera.target.y, HAUTEUR * 0.5f,
                                  HAUTEUR_CARTE - HAUTEUR * 0.5f);
 
-    monde.joueur->MettreAJour(dt, *monde.carte, camera);
-    monde.grappin->MettreAJour(dt, *monde.joueur, *monde.carte);
+    monde.joueur->MettreAJour(dt, *monde.carte, camera, tactile.direction,
+                              tactile.sauter, tactile.viseeEcran, tactile.viseeActive);
+    monde.grappin->MettreAJour(dt, *monde.joueur, *monde.carte, tactile.grappin);
     monde.ennemi->MettreAJour(dt, *monde.carte, *monde.joueur);
 
     if (IsKeyPressed(KEY_ONE)) monde.armeSelectionnee = 0;
     if (IsKeyPressed(KEY_TWO)) monde.armeSelectionnee = 1;
     if (IsKeyPressed(KEY_THREE)) monde.armeSelectionnee = 2;
     if (IsKeyPressed(KEY_FOUR)) monde.armeSelectionnee = 3;
+    const Rectangle zonesArmes[4] = {
+        {790.0f, 18.0f, 108.0f, 58.0f}, {908.0f, 18.0f, 108.0f, 58.0f},
+        {1026.0f, 18.0f, 108.0f, 58.0f}, {1144.0f, 18.0f, 108.0f, 58.0f}
+    };
+    for (int i = 0; i < 4; ++i)
+        if (ToucheDansRectangle(zonesArmes[i])) monde.armeSelectionnee = i;
 
     std::vector<Combattant*> combattants{monde.joueur.get(), monde.ennemi.get()};
-    if (monde.joueur->EstVivant() && IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
+    if (monde.joueur->EstVivant() &&
+        (IsMouseButtonDown(MOUSE_BUTTON_LEFT) || tactile.tirer)) {
         if (monde.armeSelectionnee == 0)
             monde.bazooka->Tirer(monde.joueur->GetPosition(), monde.joueur->GetDirectionVisee());
         else if (monde.armeSelectionnee == 1)
@@ -160,8 +234,6 @@ void DessinerFondSouterrain() {
     const float temps = static_cast<float>(GetTime());
     DrawRectangleGradientV(0, 0, LARGEUR_CARTE, HAUTEUR_CARTE,
                            Color{7, 15, 31, 255}, Color{24, 31, 48, 255});
-
-    // Lueurs lointaines : positions déterministes, scintillement léger.
     for (int i = 0; i < 76; ++i) {
         const int x = (i * 193 + 71) % LARGEUR_CARTE;
         const int y = 55 + (i * 107) % 650;
@@ -170,8 +242,6 @@ void DessinerFondSouterrain() {
         const float rayon = (i % 9 == 0 ? 2.8f : 1.3f) * pulse;
         DrawCircle(x, y, rayon, Color{112, 190, 220, static_cast<unsigned char>(70.0f + 120.0f * pulse)});
     }
-
-    // Reliefs de cavernes en arrière-plan, masqués naturellement par le terrain.
     const Color rocheLointaine{17, 30, 49, 255};
     const Color rocheIntermediaire{23, 39, 58, 255};
     for (int i = 0; i < 8; ++i) {
@@ -183,8 +253,6 @@ void DessinerFondSouterrain() {
                    22.0f + static_cast<float>(i % 3) * 7.0f,
                    Color{31, 83, 104, 28});
     }
-
-    // Cristaux lumineux très discrets pour donner une échelle au décor.
     for (int i = 0; i < 12; ++i) {
         const float x = static_cast<float>((i * 211 + 120) % LARGEUR_CARTE);
         const float y = 675.0f + static_cast<float>((i * 53) % 105);
@@ -194,7 +262,8 @@ void DessinerFondSouterrain() {
     }
 }
 
-void DessinerPartie(const Monde& monde, Camera2D camera) {
+void DessinerPartie(const Monde& monde, Camera2D camera,
+                    const CommandesTactiles& tactile) {
     BeginMode2D(camera);
     DessinerFondSouterrain();
     monde.carte->Dessiner();
@@ -208,17 +277,21 @@ void DessinerPartie(const Monde& monde, Camera2D camera) {
     monde.joueur->Dessiner();
     EndMode2D();
     DessinerHUD(monde);
-    const Vector2 curseur = GetMousePosition();
-    const float pulse = 8.0f + 2.0f * std::sin(static_cast<float>(GetTime()) * 8.0f);
-    DrawCircleLines(static_cast<int>(curseur.x), static_cast<int>(curseur.y), pulse, Color{255, 225, 110, 220});
-    DrawLine(static_cast<int>(curseur.x - 13), static_cast<int>(curseur.y),
-             static_cast<int>(curseur.x - 5), static_cast<int>(curseur.y), RAYWHITE);
-    DrawLine(static_cast<int>(curseur.x + 5), static_cast<int>(curseur.y),
-             static_cast<int>(curseur.x + 13), static_cast<int>(curseur.y), RAYWHITE);
-    DrawLine(static_cast<int>(curseur.x), static_cast<int>(curseur.y - 13),
-             static_cast<int>(curseur.x), static_cast<int>(curseur.y - 5), RAYWHITE);
-    DrawLine(static_cast<int>(curseur.x), static_cast<int>(curseur.y + 5),
-             static_cast<int>(curseur.x), static_cast<int>(curseur.y + 13), RAYWHITE);
+    DessinerSelecteurArmes(monde);
+    DessinerCommandesTactiles(tactile);
+    if (!tactile.viseeActive) {
+        const Vector2 curseur = GetMousePosition();
+        const float pulse = 8.0f + 2.0f * std::sin(static_cast<float>(GetTime()) * 8.0f);
+        DrawCircleLines(static_cast<int>(curseur.x), static_cast<int>(curseur.y), pulse, Color{255, 225, 110, 220});
+        DrawLine(static_cast<int>(curseur.x - 13), static_cast<int>(curseur.y),
+                 static_cast<int>(curseur.x - 5), static_cast<int>(curseur.y), RAYWHITE);
+        DrawLine(static_cast<int>(curseur.x + 5), static_cast<int>(curseur.y),
+                 static_cast<int>(curseur.x + 13), static_cast<int>(curseur.y), RAYWHITE);
+    } else {
+        DrawCircleLines(static_cast<int>(tactile.viseeEcran.x),
+                        static_cast<int>(tactile.viseeEcran.y), 12.0f,
+                        Color{255, 225, 110, 220});
+    }
 }
 
 void DessinerOverlay(const char* titre, const char* sousTitre,
@@ -244,12 +317,14 @@ int main() {
         while (!WindowShouldClose()) {
             const float dt = GetFrameTime();
             const Vector2 souris = GetMousePosition();
-            const bool clique = IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
+            const bool clique = IsMouseButtonPressed(MOUSE_BUTTON_LEFT) ||
+                                GetTouchPointCount() > 0;
+            const CommandesTactiles tactile = LireCommandesTactiles();
             if (etat == EtatJeu::Partie && IsKeyPressed(KEY_ESCAPE)) etat = EtatJeu::Pause;
             else if (etat == EtatJeu::Pause && IsKeyPressed(KEY_ESCAPE)) etat = EtatJeu::Partie;
 
             if (etat == EtatJeu::Partie && monde) {
-                MettreAJourPartie(*monde, dt, camera);
+                MettreAJourPartie(*monde, dt, camera, tactile);
                 if (!monde->ennemi->EstVivant()) etat = EtatJeu::Victoire;
                 else if (!monde->joueur->EstVivant()) etat = EtatJeu::Defaite;
             }
@@ -265,11 +340,13 @@ int main() {
                 }
                 DrawText("C++17  |  RAYLIB  |  TERRAIN DESTRUCTIBLE", (LARGEUR - MeasureText("C++17  |  RAYLIB  |  TERRAIN DESTRUCTIBLE", 17)) / 2, 650, 17, GRAY);
             } else if (monde) {
-                DessinerPartie(*monde, camera);
+                DessinerPartie(*monde, camera, tactile);
                 if (etat == EtatJeu::Pause) {
                     DessinerOverlay("PAUSE", "La partie est suspendue.",
                                     "REPRENDRE", souris, clique);
-                    if (CheckCollisionPointRec(souris, {440, 355, 400, 68}) && clique)
+                    if (CheckCollisionPointRec(souris, {440, 355, 400, 68}) &&
+                        (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) ||
+                         ToucheDansRectangle({440, 355, 400, 68})))
                         etat = EtatJeu::Partie;
                     if (Bouton("MENU PRINCIPAL", {440, 445, 400, 58}, souris, clique)) {
                         monde.reset();
@@ -278,7 +355,7 @@ int main() {
                 } else if (etat == EtatJeu::Victoire) {
                     DessinerOverlay("VICTOIRE !", "L'adversaire a ete elimine.",
                                     "REJOUER", souris, clique);
-                    if (CheckCollisionPointRec(souris, {440, 355, 400, 68}) && clique) {
+                    if (Bouton("REJOUER", {440, 355, 400, 68}, souris, clique)) {
                         monde = std::make_unique<Monde>();
                         etat = EtatJeu::Partie;
                     }
@@ -289,7 +366,7 @@ int main() {
                 } else if (etat == EtatJeu::Defaite) {
                     DessinerOverlay("DEFAITE", "Tu as ete elimine. Reprends le combat.",
                                     "REESSAYER", souris, clique);
-                    if (CheckCollisionPointRec(souris, {440, 355, 400, 68}) && clique) {
+                    if (Bouton("REESSAYER", {440, 355, 400, 68}, souris, clique)) {
                         monde = std::make_unique<Monde>();
                         etat = EtatJeu::Partie;
                     }
