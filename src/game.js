@@ -37,12 +37,12 @@ function drawSky(){
  ctx.beginPath();ctx.moveTo(0,320);ctx.bezierCurveTo(260,250,420,340,640,292);ctx.bezierCurveTo(860,245,1000,310,1200,270);ctx.lineTo(1200,560);ctx.lineTo(0,560);ctx.closePath();ctx.fillStyle="#d69a50";ctx.fill();
  ctx.beginPath();ctx.moveTo(0,410);ctx.bezierCurveTo(290,340,480,430,720,380);ctx.bezierCurveTo(950,340,1080,420,1200,370);ctx.lineTo(1200,560);ctx.lineTo(0,560);ctx.fillStyle="#c17a3b";ctx.fill();
  // sand strokes and scattered stones
- for(let i=0;i<95;i++){let x=(i*173)%W,y=rand(245,545);ctx.strokeStyle=i%2?"#f1c07855":"#77432144";ctx.lineWidth=rand(1,3);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+rand(8,38),y-rand(0,5));ctx.stroke();}
- for(let i=0;i<28;i++){let x=(i*97+43)%W,y=rand(280,530);ellipse(x,y,rand(3,9),rand(2,5),i%2?"#8b5b32":"#d9b16e","#684529",1);}
+ for(let i=0;i<95;i++){let x=(i*173)%W,y=245+((i*67)%300),len=8+((i*19)%30);ctx.strokeStyle=i%2?"#f1c07855":"#77432144";ctx.lineWidth=1+(i%3);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+len,y-(i%5));ctx.stroke();}
+ for(let i=0;i<28;i++){let x=(i*97+43)%W,y=280+((i*83)%250);ellipse(x,y,3+(i%7),2+(i%4),i%2?"#8b5b32":"#d9b16e","#684529",1);}
  // cacti
  cactus(310,275,.75);cactus(870,260,1.1);cactus(1045,325,.55);
  // dry shrubs
- for(const [x,y] of [[180,430],[700,470],[970,490],[490,300]]){ctx.strokeStyle="#927044";ctx.lineWidth=3;for(let j=0;j<5;j++){ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+rand(-25,25),y-25,x+rand(-38,38),y-rand(8,30));ctx.stroke();}}
+ for(const [x,y] of [[180,430],[700,470],[970,490],[490,300]]){ctx.strokeStyle="#927044";ctx.lineWidth=3;for(let j=0;j<5;j++){ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+(j-2)*9,y-25,x+(j-2)*14,y-12-j*3);ctx.stroke();}}
 }
 function cactus(x,y,s){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.strokeStyle="#42713c";ctx.lineWidth=12;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-74);ctx.moveTo(0,-43);ctx.lineTo(-18,-43);ctx.lineTo(-18,-62);ctx.moveTo(0,-31);ctx.lineTo(17,-31);ctx.lineTo(17,-52);ctx.stroke();ctx.strokeStyle="#92ad5b";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-3,-5);ctx.lineTo(-3,-70);ctx.stroke();ctx.restore();}
 function drawCastle(side){
@@ -120,7 +120,7 @@ function update(dt){
  }
  for(let i=shots.length-1;i>=0;i--){const s=shots[i];s.x+=s.vx*dt;s.y+=s.vy*dt;s.life-=dt;const t=units.find(u=>!u.dead&&u.side!==s.side&&Math.hypot(u.x-s.x,u.y-s.y)<25);if(t){t.hp-=s.damage;particle(s.x,s.y,s.type==="dragon"?"#ff8a39":"#b8e875",7);shots.splice(i,1);}else if(s.life<=0||s.x<0||s.x>W)shots.splice(i,1);}
  for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=190*dt;p.life-=dt;if(p.life<=0)particles.splice(i,1);}
- units.splice(0,units.length,...units.filter(u=>!u.dead||time%1<.2));
+ units.splice(0,units.length,...units.filter(u=>!u.dead));
  allyHp=Math.max(0,allyHp);foeHp=Math.max(0,foeHp);
  if(allyHp<=0||foeHp<=0){ended=true;$("#resultTitle").textContent=foeHp<=0?"VICTOIRE":"DÉFAITE";$("#kills").textContent=kills;$("#lifeLeft").textContent=Math.round(allyHp/allyMax*100)+"%";$("#resultOverlay").hidden=false;if(foeHp<=0)coins+=187;}
  updateHud();
@@ -158,5 +158,5 @@ document.querySelectorAll("[data-buy]").forEach(b=>b.addEventListener("click",()
 $("#upgradeFort").addEventListener("click",()=>{if(coins<1000){$("#upgradeStatus").textContent="Il faut 1000 pièces.";return;}coins-=1000;allyMax+=2000;allyHp+=2000;$("#upgradeStatus").textContent="Forteresse améliorée !";updateHud();});
 $("#upgradeEnergy").addEventListener("click",()=>{if(crystals<10){$("#upgradeStatus").textContent="Il faut 10 cristaux.";return;}crystals-=10;$("#upgradeStatus").textContent="Production d'énergie améliorée.";updateHud();});
 $("#evolveLion").addEventListener("click",()=>{$("#evolveLion").textContent="ÉVOLUTION DISPONIBLE APRÈS 3 CARTES";});
-reset();requestAnimationFrame(frame);
+reset();spawn("lion","foe");requestAnimationFrame(frame);
 })();
