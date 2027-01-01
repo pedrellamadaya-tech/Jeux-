@@ -81,7 +81,5 @@ target_link_libraries(beastfront PRIVATE
 target_link_options(beastfront PRIVATE "-u" "ANativeActivity_onCreate")
 
 if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
-    target_compile_options(beastfront PRIVATE
-        $<$<COMPILE_LANGUAGE:CXX>:-Wall;-Wextra;-Wpedantic>
-    )
+    target_compile_options(beastfront PRIVATE -Wall -Wextra -Wpedantic)
 endif()
