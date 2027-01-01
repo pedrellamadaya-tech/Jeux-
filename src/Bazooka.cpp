@@ -15,6 +15,7 @@ void Bazooka::Tirer(Vector2 origine, Vector2 direction) {
 
 void Bazooka::Exploser(Vector2 p, CarteDestructible& carte,
                        const std::vector<Combattant*>& combattants) {
+    particules_.CreerExplosion(p, 34, ORANGE);
     carte.Creuser(static_cast<int>(std::round(p.x)), static_cast<int>(std::round(p.y)), rayonExplosion_);
     for (Combattant* combattant : combattants) {
         if (combattant == nullptr || !combattant->EstVivant()) continue;
@@ -33,6 +34,7 @@ void Bazooka::MettreAJour(float dt, CarteDestructible& carte) {
 
 void Bazooka::MettreAJour(float dt, CarteDestructible& carte,
                           const std::vector<Combattant*>& combattants) {
+    particules_.MettreAJour(dt);
     for (Projectile& projectile : projectiles_) {
         if (!projectile.EstActif()) continue;
         const Vector2 depart = projectile.GetPosition();
@@ -64,4 +66,5 @@ void Bazooka::MettreAJour(float dt, CarteDestructible& carte,
 
 void Bazooka::Dessiner() const {
     for (const Projectile& projectile : projectiles_) projectile.Dessiner();
+    particules_.Dessiner();
 }
