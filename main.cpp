@@ -25,7 +25,7 @@ int main() {
             const float dt = GetFrameTime();
             grappin.MettreAJour(dt, joueur, carte);
             joueur.MettreAJour(dt, carte);
-            ennemi.MettreAJour(dt, carte, joueur.GetPosition());
+            ennemi.MettreAJour(dt, carte, joueur);
 
             if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && joueur.EstVivant())
                 bazooka.Tirer(joueur.GetPosition(), joueur.GetDirectionVisee());
@@ -44,7 +44,7 @@ int main() {
             DrawText("A/D ou fleches : deplacement", 20, 54, 17, LIGHTGRAY);
             DrawText("ESPACE : sauter", 20, 78, 17, LIGHTGRAY);
             DrawText("CLIC GAUCHE : bazooka | CLIC DROIT : grappin", 20, 102, 17, LIGHTGRAY);
-            DrawText("VERT : joueur | ROUGE : ennemi | explosion : degats de zone", 20, 126, 17, LIGHTGRAY);
+            DrawText("ENNEMI : tirs automatiques | explosion : degats de zone", 20, 126, 17, LIGHTGRAY);
             if (!joueur.EstVivant()) DrawText("JOUEUR ELIMINE", 510, 70, 30, RED);
             if (!ennemi.EstVivant()) DrawText("ENNEMI ELIMINE", 510, 110, 26, LIME);
             DrawFPS(LARGEUR - 95, 18);
