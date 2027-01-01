@@ -81,16 +81,36 @@ void Ver::MettreAJour(float dt, const CarteDestructible& carte, Camera2D camera)
 }
 
 void Ver::Dessiner() const {
+    const double temps = GetTime();
+    const float mouvement = std::min(1.0f, std::abs(vitesse_.x) / vitesseDeplacement_);
+    const float balancement = std::sin(static_cast<float>(temps) * (5.0f + mouvement * 9.0f));
+    const float orientation = vitesse_.x < -1.0f ? -1.0f : 1.0f;
+    const float vie = std::clamp(GetPointsDeVie() / 100.0f, 0.0f, 1.0f);
     const Color couleur = EstVivant() ? Color{72, 190, 105, 255} : GRAY;
+
+    DrawCircleV({position_.x, position_.y + balancement * mouvement * 1.5f},
+                rayon_ + 3.0f, Color{42, 105, 70, 100});
+    for (int i = 3; i >= 1; --i) {
+        const float recul = static_cast<float>(i) * 8.0f;
+        const float ondulation = std::sin(static_cast<float>(temps) * 7.0f - i * 0.8f)
+                               * (2.0f + mouvement * 3.0f);
+        DrawCircleV({position_.x - orientation * recul,
+                     position_.y + ondulation}, rayon_ - i * 1.5f,
+                    Color{48, static_cast<unsigned char>(145 - i * 12),
+                          82, 255});
+    }
     DrawCircleV(position_, rayon_, couleur);
     DrawCircleV({position_.x + directionVisee_.x * 5.0f,
                  position_.y + directionVisee_.y * 5.0f}, 3.5f, WHITE);
     DrawLineEx(position_, {position_.x + directionVisee_.x * 34.0f,
                  position_.y + directionVisee_.y * 34.0f}, 3.0f, YELLOW);
-    DrawRectangle(static_cast<int>(position_.x - 22), static_cast<int>(position_.y - 25),
-                  44, 5, DARKGRAY);
-    DrawRectangle(static_cast<int>(position_.x - 22), static_cast<int>(position_.y - 25),
-                  static_cast<int>(44.0f * GetPointsDeVie() / 100.0f), 5, LIME);
+
+    const int barreX = static_cast<int>(position_.x - 24.0f);
+    const int barreY = static_cast<int>(position_.y - 31.0f);
+    DrawRectangle(barreX, barreY, 48, 7, Color{25, 28, 34, 235});
+    DrawRectangle(barreX + 1, barreY + 1, static_cast<int>(46.0f * vie), 5,
+                  vie > 0.5f ? LIME : (vie > 0.25f ? ORANGE : RED));
+    DrawRectangleLines(barreX, barreY, 48, 7, Color{225, 235, 225, 220});
 }
 
 void Ver::AjouterVitesse(Vector2 impulsion) noexcept {
