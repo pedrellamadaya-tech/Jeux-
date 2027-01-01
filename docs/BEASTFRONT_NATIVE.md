@@ -1,8 +1,13 @@
 # Beastfront Native — C++17 / Raylib
 
 ## Prototype actuel
+- Écran d'accueil BEASTFRONT avec lancement de partie.
+- Menu pause accessible avec Échap ; Échap reprend la partie.
+- États de match : menu, partie, pause, victoire et défaite.
+- Écran de fin avec possibilité de rejouer ou de revenir au menu.
+- Nouvelle partie recréant le monde, les combattants, les armes et le terrain destructible.
 - Terrain destructible de 2560 x 1440, affiché dans une fenêtre 1280 x 720.
-- Caméra 2D qui suit le joueur et reste dans les limites de la carte ; le HUD reste fixe à l'écran.
+- Caméra 2D qui suit le joueur et reste dans les limites de la carte ; HUD fixe à l'écran.
 - Système de particules avec dispersion, gravité et fondu alpha.
 - Bazooka et grenades produisent des particules à l'explosion.
 - Mitraillette : 8 dégâts par balle, portée 720 px.
@@ -19,6 +24,8 @@
 - 4 : grenade.
 - Maintenir clic gauche : utiliser l'arme sélectionnée.
 - Clic droit : grappin ; relâcher pour décrocher.
+- Échap : mettre en pause / reprendre.
+- Entrée : lancer une partie depuis l'écran d'accueil.
 
 ## Compilation Windows (MinGW-w64)
 Adapter les chemins de Raylib si nécessaire.
@@ -30,12 +37,13 @@ g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -I"C:\raylib\include" -L"C:\raylib\l
 
 ## Limites connues
 - Aucun fichier audio n'a été ajouté ; les sons sont reportés jusqu'à l'ajout de ressources audio libres et vérifiées.
-- Les particules sont simples et attachées aux explosions du bazooka et des grenades ; pas encore de particules de fumée persistantes ni d'animation de personnage.
+- Les particules sont simples et attachées aux explosions du bazooka et des grenades.
 - Les grenades rebondissent avec une physique simplifiée.
+- Le match actuel oppose un joueur à un seul ennemi ; pas encore de multijoueur, de sélection de carte ni de système de manches.
 - Compilation et exécution réelles restent à valider dans un environnement disposant de Raylib.
 
 ## Prochaines étapes
 1. Compiler et tester sur Windows avec Raylib, puis corriger les erreurs éventuelles.
 2. Ajouter des ressources audio libres et des effets sonores.
 3. Améliorer les animations et les comportements ennemis.
-4. Ajouter menus, modes de jeu et système de match.
+4. Ajouter plusieurs cartes, adversaires et modes de jeu.
