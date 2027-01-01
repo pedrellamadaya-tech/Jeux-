@@ -344,9 +344,9 @@ int main() {
                 if (etat == EtatJeu::Pause) {
                     DessinerOverlay("PAUSE", "La partie est suspendue.",
                                     "REPRENDRE", souris, clique);
-                    if (CheckCollisionPointRec(souris, {440, 355, 400, 68}) &&
-                        (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) ||
-                         ToucheDansRectangle({440, 355, 400, 68})))
+                    if ((CheckCollisionPointRec(souris, {440, 355, 400, 68}) &&
+                         IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) ||
+                        ToucheDansRectangle({440, 355, 400, 68}))
                         etat = EtatJeu::Partie;
                     if (Bouton("MENU PRINCIPAL", {440, 445, 400, 58}, souris, clique)) {
                         monde.reset();
