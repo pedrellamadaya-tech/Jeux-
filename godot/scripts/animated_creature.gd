@@ -3,7 +3,7 @@ class_name AnimatedCreature
 
 @export var creature_id: StringName = &"lion"
 @export var sprite_sheet_path: String = "res://assets/creatures/lion_sheet.png"
-@export var frame_size := Vector2i(384, 270)
+@export var frame_size := Vector2i(384, 256)
 @export var frames_per_row := 4
 
 var sprite: AnimatedSprite2D
