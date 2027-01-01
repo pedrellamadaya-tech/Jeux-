@@ -4,13 +4,17 @@
 #include <algorithm>
 #include <cmath>
 
-Bazooka::Bazooka() : Arme(100.0f, 900.0f), vitesseProjectile_(560.0f), rayonExplosion_(58) {}
+Bazooka::Bazooka()
+    : Arme(100.0f, 900.0f), vitesseProjectile_(560.0f),
+      cadence_(0.72f), tempsAvantTir_(0.0f), rayonExplosion_(58) {}
 
 void Bazooka::Tirer(Vector2 origine, Vector2 direction) {
+    if (tempsAvantTir_ > 0.0f) return;
     const float longueur = std::sqrt(direction.x * direction.x + direction.y * direction.y);
     if (longueur <= 0.001f) return;
     projectiles_.emplace_back(origine, Vector2{direction.x / longueur * vitesseProjectile_,
                                                direction.y / longueur * vitesseProjectile_});
+    tempsAvantTir_ = cadence_;
 }
 
 void Bazooka::Exploser(Vector2 p, CarteDestructible& carte,
@@ -34,6 +38,7 @@ void Bazooka::MettreAJour(float dt, CarteDestructible& carte) {
 
 void Bazooka::MettreAJour(float dt, CarteDestructible& carte,
                           const std::vector<Combattant*>& combattants) {
+    tempsAvantTir_ = std::max(0.0f, tempsAvantTir_ - dt);
     particules_.MettreAJour(dt);
     for (Projectile& projectile : projectiles_) {
         if (!projectile.EstActif()) continue;
